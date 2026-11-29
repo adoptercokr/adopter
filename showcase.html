@@ -1120,21 +1120,35 @@
     async function fetchLiveStats() {
       const timeSpan = document.getElementById('updateTimeText');
       try {
-        // 1. Fetch real hits.sh PV stats via our Cloudflare serverless proxy /api/stats (No CORS issue!)
+        // 1. Fetch real hits.sh PV stats & KV UV stats via /api/stats
         try {
           const proxyRes = await fetch('/api/stats', { cache: 'no-store' });
           if (proxyRes.ok) {
-            const pvData = await proxyRes.json();
+            const statsData = await proxyRes.json();
             const keys = ['animap', 'wezip', 'lotto', 'care', 'colorbob', 'adopter', 'game', 'jejumodo', 'theandante9'];
             keys.forEach(k => {
-              if (pvData[k]) {
+              if (statsData[k]) {
+                const item = statsData[k];
+                // PV
                 const todayPvEl = document.getElementById(`metric-today-pv-${k}`);
                 const totalPvEl = document.getElementById(`metric-total-pv-${k}`);
-                if (todayPvEl && typeof pvData[k].pvToday === 'number') {
-                  todayPvEl.innerText = `${pvData[k].pvToday.toLocaleString()}회`;
+                if (todayPvEl && typeof item.pvToday === 'number') {
+                  todayPvEl.innerText = `${item.pvToday.toLocaleString()}회`;
                 }
-                if (totalPvEl && typeof pvData[k].pvTotal === 'number') {
-                  totalPvEl.innerText = `${pvData[k].pvTotal.toLocaleString()}회`;
+                if (totalPvEl && typeof item.pvTotal === 'number') {
+                  totalPvEl.innerText = `${item.pvTotal.toLocaleString()}회`;
+                }
+
+                // UV (Only update if KV has count and not animap/wezip which have dedicated endpoints)
+                if (k !== 'animap' && k !== 'wezip') {
+                  const todayUvEl = document.getElementById(`metric-today-${k}`);
+                  const totalUvEl = document.getElementById(`metric-total-${k}`);
+                  if (todayUvEl && typeof item.uvToday === 'number') {
+                    todayUvEl.innerText = `${item.uvToday.toLocaleString()}명`;
+                  }
+                  if (totalUvEl && typeof item.uvTotal === 'number') {
+                    totalUvEl.innerText = `${item.uvTotal.toLocaleString()}명`;
+                  }
                 }
               }
             });
@@ -1143,7 +1157,7 @@
           console.warn('Proxy /api/stats fetch error:', pvErr);
         }
 
-        // 2. Fetch animap live DB UV counter
+        // 2. Fetch animap live DB UV counter (Supabase Dedicated)
         try {
           const resAnimap = await fetch('https://animap.co.kr/api/visitors', { cache: 'no-store' });
           if (resAnimap.ok) {
@@ -1161,7 +1175,7 @@
           console.warn('Animap counter fetch error:', e);
         }
 
-        // 3. Fetch wezip live DB UV counter
+        // 3. Fetch wezip live DB UV counter (Serverless Dedicated)
         try {
           const resWezip = await fetch('https://wezip.co.kr/api/counter', { cache: 'no-store' });
           if (resWezip.ok) {
@@ -1836,5 +1850,6 @@
       });
     });
   </script>
+<img src="/api/track?site=adopter" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
 </body>
 </html>
