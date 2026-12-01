@@ -777,190 +777,136 @@
         id: 'animap',
         name: '애니맵 (Animap)',
         url: 'https://animap.co.kr',
-        apiUrl: 'https://animap.co.kr/api/visitors',
         category: '반려동물 여행 & 숙소 플랫폼',
         startDate: '2026.10.29',
         tags: ['#반려동물4만DB', '#카카오맵클러스터', '#GSC등록'],
         desc: '전국 4만+ 반려동물 동반 숙소·카페·식당 실시간 지도 검색 및 고품격 트렌드 매거진',
         status: 'LIVE',
         statusColor: 'emerald',
-        hasLiveApi: true,
-        apiType: '실시간 Supabase DB 카운터 + hits.sh PV 연동',
-        today: 78,
-        monthly: 1200,
-        total: 1840,
-        todayPv: 56,
-        monthlyPv: 3450,
-        totalPv: 4771,
-        trend: [40, 42, 45, 48, 50, 52, 55, 58, 60, 62, 65, 68, 70, 72, 75, 78]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'wezip',
         name: '머니 wezip (WE ZIP)',
         url: 'https://wezip.co.kr',
-        apiUrl: 'https://wezip.co.kr/api/counter',
         category: '금융 계산기 & 세무·복지 매거진',
         startDate: '2026.10.27',
         tags: ['#애드센스215p', '#실수령액계산기', '#GSC등록'],
         desc: '연봉 실수령액·주휴수당·취득세 시뮬레이션 및 애드센스 정예 215개 페이지 매거진',
         status: 'LIVE',
         statusColor: 'blue',
-        hasLiveApi: true,
-        apiType: '실시간 DB 카운터 + hits.sh PV 연동',
-        today: 42,
-        monthly: 890,
-        total: 1120,
-        todayPv: 17,
-        monthlyPv: 1980,
-        totalPv: 4331,
-        trend: [20, 22, 25, 26, 28, 30, 32, 33, 35, 36, 38, 40, 41, 42]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'lotto',
         name: '로또명당 (lotto.animap)',
         url: 'https://lotto.animap.co.kr',
-        apiUrl: '',
         category: '로또 1등 명당 지도 & 번호 생성기',
         startDate: '2026.11.24',
         tags: ['#전국1등명당', '#VWorld지도', '#개발진행중'],
         desc: '전국 4,735곳 로또 1등 배출 명당 지도 및 AI 번호 생성기 — 현재 기능 고도화 및 데이터 동기화 개발 진행 중',
         status: '진행중',
         statusColor: 'amber',
-        hasLiveApi: false,
-        apiType: 'Cloudflare KV UV + hits.sh PV 연동',
-        today: 1,
-        monthly: 1,
-        total: 1,
-        todayPv: 13,
-        monthlyPv: 204,
-        totalPv: 204,
-        trend: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'care',
         name: '케어맵 (care.animap)',
         url: 'https://care.animap.co.kr',
-        apiUrl: '',
         category: '전국 요양병원·요양원 비교 지도',
         startDate: '2026.11.25',
         tags: ['#전국요양시설3.1만', '#평가등급비교', '#배포진행중'],
         desc: '전국 31,721개 요양병원·요양원·주간보호·실버타운 건강보험공단 평가등급 지도 검색 — 현재 데이터 검증 및 배포 진행 중',
         status: '진행중',
         statusColor: 'amber',
-        hasLiveApi: false,
-        apiType: 'Cloudflare KV UV + hits.sh PV 연동',
-        today: 1,
-        monthly: 1,
-        total: 1,
-        todayPv: 8,
-        monthlyPv: 136,
-        totalPv: 136,
-        trend: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'colorbob',
         name: '컬러밥 (ColorBob)',
         url: 'https://colorbob.com',
-        apiUrl: '',
         category: '글로벌 62,000+ A4 색칠공부',
         startDate: '2026.11.24',
         tags: ['#A4도안6.2만장', '#7대마스터검증', '#A4무료인쇄'],
         desc: '62,000+개 초고화질 A4 색칠공부 도안 & 인터랙티브 온라인 컬러링북 (colorbob.com)',
         status: 'LIVE',
         statusColor: 'emerald',
-        hasLiveApi: false,
-        apiType: 'Cloudflare KV UV + hits.sh PV 연동',
-        today: 1,
-        monthly: 1,
-        total: 1,
-        todayPv: 25,
-        monthlyPv: 206,
-        totalPv: 206,
-        trend: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'adopter',
         name: '어댑터 (ADOPTER)',
         url: 'https://adopter.co.kr',
-        apiUrl: '',
         category: '소상공인 웹 에이전시 & 전자계약',
         startDate: '2026.11.23',
         tags: ['#소상공인웹에이전시', '#자필전자계약', '#GSC등록'],
         desc: '정직한 디지털 지기 — 소상공인 반응형 웹사이트 제작, 단기임대 자필 서명 전자계약 솔루션',
         status: 'LIVE',
         statusColor: 'cyan',
-        hasLiveApi: false,
-        apiType: 'Cloudflare KV UV + hits.sh PV 연동',
-        today: 1,
-        monthly: 2,
-        total: 2,
-        todayPv: 13,
-        monthlyPv: 135,
-        totalPv: 135,
-        trend: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'game',
         name: '게임 (HTML5 놀이터)',
         url: 'https://game.adopter.co.kr',
-        apiUrl: '',
         category: '100% 무료 HTML5 웹게임 놀이터',
         startDate: '2026.11.24',
         tags: ['#HTML5웹게임', '#무설치캐주얼', '#15종게임허브'],
         desc: '설치 없이 모바일과 PC에서 즉시 즐기는 15종 인터랙티브 캐주얼 웹게임 놀이터',
         status: 'LIVE',
         statusColor: 'amber',
-        hasLiveApi: false,
-        apiType: 'Cloudflare KV UV + hits.sh PV 연동',
-        today: 1,
-        monthly: 1,
-        total: 1,
-        todayPv: 8,
-        monthlyPv: 96,
-        totalPv: 96,
-        trend: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'jejumodo',
         name: '제주모도 (JEJUMODO)',
         url: 'https://jejumodo.com',
-        apiUrl: '',
         category: '제주 한달살기 숙소 전문몰',
         startDate: '2026.11.23',
         tags: ['#제주한달살기', '#독채풀빌라', '#GSC등록'],
         desc: '제주도 일주일·한달살기 감성 독채 및 풀빌라 직거래·중개 큐레이션 전문 플랫폼',
         status: 'LIVE',
         statusColor: 'amber',
-        hasLiveApi: false,
-        apiType: 'Cloudflare KV UV + hits.sh PV 연동',
-        today: 1,
-        monthly: 2,
-        total: 2,
-        todayPv: 8,
-        monthlyPv: 61,
-        totalPv: 61,
-        trend: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       },
       {
         id: 'theandante9',
         name: '더안단테9 (THE ANDANTE 9)',
         url: 'https://theandante9.com',
-        apiUrl: '',
         category: '해외직구 가방 & 일본 잡화 커머스',
         startDate: '2026.11.23',
         tags: ['#Cafe24쇼핑몰', '#해외직구가방', '#GSC등록'],
         desc: '해외직구 디자이너 가방 및 일본 직수입 감성 인테리어 잡화 프리미엄 이커머스 쇼핑몰',
         status: 'LIVE',
         statusColor: 'rose',
-        hasLiveApi: false,
-        apiType: 'Cloudflare KV UV + hits.sh PV 연동',
-        today: 1,
-        monthly: 2,
-        total: 2,
-        todayPv: 7,
-        monthlyPv: 60,
-        totalPv: 60,
-        trend: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]
+        apiType: 'Cloudflare KV 실시간 PV·UV 통합 집계',
+        today: null, monthly: null, total: null,
+        todayPv: null, monthlyPv: null, totalPv: null,
+        trend: Array(30).fill(0)
       }
     ];
 
@@ -1076,7 +1022,7 @@
                 <div class="grid grid-cols-4 gap-1 px-2.5 py-1.5 bg-slate-100/90 border-b border-slate-200 text-[10px] font-semibold text-slate-500">
                   <div class="pl-0.5">지표 구분</div>
                   <div class="text-center">일간(오늘)</div>
-                  <div class="text-center">당월(11월)</div>
+                  <div class="text-center">당월(12월)</div>
                   <div class="text-right sm:text-center pr-1 sm:pr-0">전체 누적</div>
                 </div>
 
@@ -1179,77 +1125,63 @@
     async function fetchLiveStats() {
       const timeSpan = document.getElementById('updateTimeText');
       try {
-        // 1. Fetch real hits.sh PV stats & KV UV stats via /api/stats
-        try {
-          const proxyRes = await fetch('/api/stats', { cache: 'no-store' });
-          if (proxyRes.ok) {
-            const statsData = await proxyRes.json();
-            const keys = ['animap', 'wezip', 'lotto', 'care', 'colorbob', 'adopter', 'game', 'jejumodo', 'theandante9'];
-            keys.forEach(k => {
-              if (statsData[k]) {
-                const item = statsData[k];
-                // PV
-                const todayPvEl = document.getElementById(`metric-today-pv-${k}`);
-                const totalPvEl = document.getElementById(`metric-total-pv-${k}`);
-                if (todayPvEl && typeof item.pvToday === 'number') {
-                  todayPvEl.innerText = `${item.pvToday.toLocaleString()}회`;
-                }
-                if (totalPvEl && typeof item.pvTotal === 'number') {
-                  totalPvEl.innerText = `${item.pvTotal.toLocaleString()}회`;
-                }
+        const proxyRes = await fetch('/api/stats?_t=' + Date.now(), { cache: 'no-store' });
+        if (proxyRes.ok) {
+          const statsData = await proxyRes.json();
+          METRICS_DATA.forEach(m => {
+            const k = m.id;
+            const item = statsData[k];
+            if (!item) return;
 
-                // UV (Only update if KV has count and not animap/wezip which have dedicated endpoints)
-                if (k !== 'animap' && k !== 'wezip') {
-                  const todayUvEl = document.getElementById(`metric-today-${k}`);
-                  const totalUvEl = document.getElementById(`metric-total-${k}`);
-                  if (todayUvEl && typeof item.uvToday === 'number') {
-                    todayUvEl.innerText = `${item.uvToday.toLocaleString()}명`;
-                  }
-                  if (totalUvEl && typeof item.uvTotal === 'number') {
-                    totalUvEl.innerText = `${item.uvTotal.toLocaleString()}명`;
-                  }
-                }
-              }
-            });
-          }
-        } catch (pvErr) {
-          console.warn('Proxy /api/stats fetch error:', pvErr);
-        }
+            // PV (총호출: 일간, 당월, 누적)
+            const todayPvEl = document.getElementById(`metric-today-pv-${k}`);
+            const monthlyPvEl = document.getElementById(`metric-monthly-pv-${k}`);
+            const totalPvEl = document.getElementById(`metric-total-pv-${k}`);
+            if (todayPvEl && typeof item.pvToday === 'number') {
+              todayPvEl.innerText = `${item.pvToday.toLocaleString()}회`;
+            }
+            if (monthlyPvEl && typeof item.pvMonth === 'number') {
+              monthlyPvEl.innerText = `${item.pvMonth.toLocaleString()}회`;
+            }
+            if (totalPvEl && typeof item.pvTotal === 'number') {
+              totalPvEl.innerText = `${item.pvTotal.toLocaleString()}회`;
+            }
 
-        // 2. Fetch animap live DB UV counter (Supabase Dedicated)
-        try {
-          const resAnimap = await fetch('https://animap.co.kr/api/visitors', { cache: 'no-store' });
-          if (resAnimap.ok) {
-            const dataAnimap = await resAnimap.json();
-            const uvTodayEl = document.getElementById('metric-today-animap');
-            const uvTotalEl = document.getElementById('metric-total-animap');
-            if (uvTodayEl && typeof dataAnimap.today === 'number') {
-              uvTodayEl.innerText = `${dataAnimap.today.toLocaleString()}명`;
+            // UV (순방문: 일간, 당월, 누적)
+            const todayUvEl = document.getElementById(`metric-today-${k}`);
+            const monthlyUvEl = document.getElementById(`metric-monthly-${k}`);
+            const totalUvEl = document.getElementById(`metric-total-${k}`);
+            if (todayUvEl && typeof item.uvToday === 'number') {
+              todayUvEl.innerText = `${item.uvToday.toLocaleString()}명`;
             }
-            if (uvTotalEl && typeof dataAnimap.total === 'number') {
-              uvTotalEl.innerText = `${dataAnimap.total.toLocaleString()}명`;
+            if (monthlyUvEl && typeof item.uvMonth === 'number') {
+              monthlyUvEl.innerText = `${item.uvMonth.toLocaleString()}명`;
             }
-          }
-        } catch (e) {
-          console.warn('Animap counter fetch error:', e);
-        }
+            if (totalUvEl && typeof item.uvTotal === 'number') {
+              totalUvEl.innerText = `${item.uvTotal.toLocaleString()}명`;
+            }
 
-        // 3. Fetch wezip live DB UV counter (Serverless Dedicated)
-        try {
-          const resWezip = await fetch('https://wezip.co.kr/api/counter', { cache: 'no-store' });
-          if (resWezip.ok) {
-            const dataWezip = await resWezip.json();
-            const uvTodayEl = document.getElementById('metric-today-wezip');
-            const uvTotalEl = document.getElementById('metric-total-wezip');
-            if (uvTodayEl && typeof dataWezip.today === 'number') {
-              uvTodayEl.innerText = `${dataWezip.today.toLocaleString()}명`;
+            // 30-day real UV sparkline chart
+            const sparkContainer = document.getElementById(`sparkline-container-${k}`);
+            if (sparkContainer && Array.isArray(item.trend) && item.trend.length > 1) {
+              const isReady = m.status === '진행중' || m.status === 'READY';
+              const colorHex = m.statusColor === 'emerald' ? '#059669' :
+                               m.statusColor === 'blue' ? '#2563eb' :
+                               m.statusColor === 'cyan' ? '#0891b2' :
+                               m.statusColor === 'amber' ? '#d97706' :
+                               m.statusColor === 'rose' ? '#e11d48' : '#4f46e5';
+              const svgHtml = generate30DaySparklineSvg(item.trend, colorHex, false);
+              sparkContainer.innerHTML = `
+                ${svgHtml}
+                <div class="flex justify-between text-[9px] font-mono text-slate-400 px-1 mt-1">
+                  <span>30일 전</span>
+                  <span>20일 전</span>
+                  <span>10일 전</span>
+                  <span class="text-slate-600 font-semibold">오늘</span>
+                </div>
+              `;
             }
-            if (uvTotalEl && typeof dataWezip.total === 'number') {
-              uvTotalEl.innerText = `${dataWezip.total.toLocaleString()}명`;
-            }
-          }
-        } catch (e) {
-          console.warn('Wezip counter fetch error:', e);
+          });
         }
 
         const now = new Date();
@@ -1257,6 +1189,7 @@
         if (timeSpan) timeSpan.innerText = `실시간 연동 (${timeStr})`;
       } catch (err) {
         console.warn('Live stats fetch error:', err);
+        if (timeSpan) timeSpan.innerText = '연동 재시도 필요';
       }
     }
 

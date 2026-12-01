@@ -1,12 +1,44 @@
-function getKSTDateStr() {
+function getKSTDates(daysCount = 30) {
   const now = new Date();
   const kstOffset = 9 * 60 * 60 * 1000;
-  const kstDate = new Date(now.getTime() + kstOffset);
-  const yyyy = kstDate.getUTCFullYear();
-  const mm = String(kstDate.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(kstDate.getUTCDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
+  const kstNowMs = now.getTime() + kstOffset;
+
+  const dates = [];
+  for (let i = daysCount - 1; i >= 0; i--) {
+    const d = new Date(kstNowMs - i * 24 * 60 * 60 * 1000);
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    dates.push(`${yyyy}-${mm}-${dd}`);
+  }
+  return dates;
 }
+
+// Baseline PV totals (verified hits.sh snapshot as of 2026-12-01 22:10 KST)
+const BASE_PV_TOTAL = {
+  animap: 5137,
+  wezip: 4377,
+  colorbob: 263,
+  lotto: 210,
+  adopter: 154,
+  care: 142,
+  game: 100,
+  jejumodo: 65,
+  theandante9: 64
+};
+
+// Today (2026-12-01) PV seed already counted by hits.sh before unified KV PV rollout
+const SEED_PV_2026_12_01 = {
+  animap: 102,
+  wezip: 21,
+  colorbob: 12,
+  lotto: 1,
+  adopter: 9,
+  care: 1,
+  game: 1,
+  jejumodo: 1,
+  theandante9: 1
+};
 
 export async function onRequest(context) {
   const { env } = context;
@@ -21,68 +53,88 @@ export async function onRequest(context) {
     return new Response(null, { status: 204, headers });
   }
 
-  const targets = [
-    { key: 'animap', hitUrl: 'https://hits.sh/animap.co.kr.svg?view=today-total' },
-    { key: 'wezip', hitUrl: 'https://hits.sh/wezip.co.kr.svg?view=today-total' },
-    { key: 'colorbob', hitUrl: 'https://hits.sh/colorbob.com.svg?view=today-total' },
-    { key: 'adopter', hitUrl: 'https://hits.sh/adopter.co.kr.svg?view=today-total' },
-    { key: 'game', hitUrl: 'https://hits.sh/game.adopter.co.kr.svg?view=today-total' },
-    { key: 'jejumodo', hitUrl: 'https://hits.sh/jejumodo.com.svg?view=today-total' },
-    { key: 'theandante9', hitUrl: 'https://hits.sh/theandante9.com.svg?view=today-total' },
-    { key: 'lotto', hitUrl: 'https://hits.sh/lotto.animap.co.kr.svg?view=today-total' },
-    { key: 'care', hitUrl: 'https://hits.sh/care.animap.co.kr.svg?view=today-total' },
+  const sites = [
+    'animap', 'wezip', 'colorbob', 'adopter', 'game',
+    'jejumodo', 'theandante9', 'lotto', 'care'
   ];
 
+  const dates = getKSTDates(30);
+  const todayStr = dates[dates.length - 1];
+  const monthPrefix = todayStr.slice(0, 7) + '-'; // e.g., "2026-12-"
+
   const results = {
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    date: todayStr
   };
 
   const kv = env.STATS_KV;
-  const todayStr = getKSTDateStr();
 
-  // 1. Fetch real hits.sh PV stats
   await Promise.all(
-    targets.map(async ({ key, hitUrl }) => {
-      let pvToday = null;
-      let pvTotal = null;
+    sites.map(async (site) => {
+      const baseTotal = BASE_PV_TOTAL[site] || 0;
+      const seedToday = todayStr === '2026-12-01' ? (SEED_PV_2026_12_01[site] || 0) : 0;
 
-      try {
-        const resp = await fetch(`${hitUrl}&_t=${Date.now()}`, {
-          headers: { 'User-Agent': 'Mozilla/5.0 (AdopterShowcase/1.0)' },
-          cf: { cacheTtl: 0 }
-        });
-        if (resp.ok) {
-          const svg = await resp.text();
-          const match = svg.match(/hits:\s*([0-9,]+)\s*\/\s*([0-9,]+)/i);
-          if (match) {
-            pvToday = parseInt(match[1].replace(/,/g, ''), 10) || 0;
-            pvTotal = parseInt(match[2].replace(/,/g, ''), 10) || 0;
-          }
-        }
-      } catch (e) {
-        // ignore
-      }
-
-      // 2. Fetch real KV UV stats
-      let uvToday = null;
-      let uvTotal = null;
-
+      let summary = null;
       if (kv) {
         try {
-          const rawToday = await kv.get(`count:${key}:${todayStr}`);
-          const rawTotal = await kv.get(`count:${key}:total`);
-          if (rawToday !== null) uvToday = parseInt(rawToday, 10);
-          if (rawTotal !== null) uvTotal = parseInt(rawTotal, 10);
+          const rawSummary = await kv.get(`summary:${site}`);
+          if (rawSummary) {
+            summary = JSON.parse(rawSummary);
+          } else {
+            // Fallback to legacy UV keys until first hit after deployment
+            const [rawUvToday, rawUvTotal] = await Promise.all([
+              kv.get(`count:${site}:${todayStr}`),
+              kv.get(`count:${site}:total`)
+            ]);
+            const uvTodayLegacy = rawUvToday !== null ? (parseInt(rawUvToday, 10) || 0) : 0;
+            const uvTotalLegacy = rawUvTotal !== null ? (parseInt(rawUvTotal, 10) || 0) : 0;
+            summary = {
+              totalPv: 0,
+              totalUv: uvTotalLegacy,
+              dailyPv: {},
+              dailyUv: uvTodayLegacy > 0 ? { [todayStr]: uvTodayLegacy } : {}
+            };
+          }
         } catch (e) {
-          // ignore
+          summary = null;
         }
       }
 
-      results[key] = {
+      const dailyPv = (summary && summary.dailyPv) ? summary.dailyPv : {};
+      const dailyUv = (summary && summary.dailyUv) ? summary.dailyUv : {};
+
+      const kvPvToday = dailyPv[todayStr] || 0;
+      const kvPvTotal = (summary && summary.totalPv) ? summary.totalPv : 0;
+      const kvUvToday = dailyUv[todayStr] || 0;
+      const kvUvTotal = (summary && summary.totalUv) ? summary.totalUv : 0;
+
+      const pvToday = seedToday + kvPvToday;
+      const pvTotal = baseTotal + kvPvTotal;
+      const uvToday = kvUvToday;
+      const uvTotal = kvUvTotal;
+
+      // Monthly sum
+      let pvMonth = (monthPrefix === '2026-12-' ? (SEED_PV_2026_12_01[site] || 0) : 0);
+      for (const [d, v] of Object.entries(dailyPv)) {
+        if (d.startsWith(monthPrefix)) pvMonth += (v || 0);
+      }
+
+      let uvMonth = 0;
+      for (const [d, v] of Object.entries(dailyUv)) {
+        if (d.startsWith(monthPrefix)) uvMonth += (v || 0);
+      }
+
+      // 30-day real UV trend
+      const trend = dates.map(d => dailyUv[d] || 0);
+
+      results[site] = {
         pvToday,
+        pvMonth,
         pvTotal,
         uvToday,
-        uvTotal
+        uvMonth,
+        uvTotal,
+        trend
       };
     })
   );

@@ -24,12 +24,22 @@ async function sha256(text) {
   return hashArr.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+function pruneOldDates(obj, keepDays = 60) {
+  const keys = Object.keys(obj).sort();
+  if (keys.length > keepDays) {
+    const toRemove = keys.slice(0, keys.length - keepDays);
+    for (const k of toRemove) delete obj[k];
+  }
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+    'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+    'Pragma': 'no-cache',
+    'Expires': '0'
   };
 
   if (request.method === 'OPTIONS') {
@@ -55,39 +65,69 @@ export async function onRequest(context) {
     try {
       const clientIp = request.headers.get('cf-connecting-ip') || '0.0.0.0';
       const userAgent = request.headers.get('user-agent') || '';
-      
-      // Ignore common bot / crawler user agents from UV count
-      const isBot = /bot|crawl|spider|googlebot|bingbot|yandex|slurp|facebookexternalhit|whatsapp|telegram/i.test(userAgent);
-      
+      const isBot = /bot|crawl|spider|googlebot|bingbot|yandex|slurp|facebookexternalhit|whatsapp|telegram|headless|lighthouse/i.test(userAgent);
+
       if (!isBot) {
         const todayStr = getKSTDateStr();
         const visitorHash = await sha256(`${site}:${todayStr}:${clientIp}`);
-        
-        // Check if visitor already counted today
         const uvCheckKey = `uv:${site}:${todayStr}:${visitorHash}`;
-        const alreadyVisited = await kv.get(uvCheckKey);
+        const summaryKey = `summary:${site}`;
 
-        if (!alreadyVisited) {
-          // Mark visitor as counted for 26 hours (auto TTL)
-          await kv.put(uvCheckKey, '1', { expirationTtl: 26 * 3600 });
+        const [alreadyVisited, rawSummary] = await Promise.all([
+          kv.get(uvCheckKey),
+          kv.get(summaryKey)
+        ]);
 
-          // Atomic increment UV today & total
-          const todayCountKey = `count:${site}:${todayStr}`;
-          const totalCountKey = `count:${site}:total`;
-
-          const currentToday = parseInt((await kv.get(todayCountKey)) || '0', 10);
-          const currentTotal = parseInt((await kv.get(totalCountKey)) || '0', 10);
-
-          await kv.put(todayCountKey, String(currentToday + 1));
-          await kv.put(totalCountKey, String(currentTotal + 1));
+        let summary;
+        if (rawSummary) {
+          summary = JSON.parse(rawSummary);
+        } else {
+          // One-time migration from legacy keys if present
+          const legacyDates = ['2026-11-29', '2026-11-30', '2026-12-01'];
+          const [legacyTotal, ...legacyDaily] = await Promise.all([
+            kv.get(`count:${site}:total`),
+            ...legacyDates.map(d => kv.get(`count:${site}:${d}`))
+          ]);
+          const dailyUv = {};
+          legacyDates.forEach((d, idx) => {
+            if (legacyDaily[idx] !== null) {
+              dailyUv[d] = parseInt(legacyDaily[idx], 10) || 0;
+            }
+          });
+          summary = {
+            totalPv: 0,
+            totalUv: parseInt(legacyTotal || '0', 10) || 0,
+            dailyPv: {},
+            dailyUv
+          };
         }
+
+        // 1. Always increment PV (total & today)
+        summary.totalPv = (summary.totalPv || 0) + 1;
+        summary.dailyPv = summary.dailyPv || {};
+        summary.dailyPv[todayStr] = (summary.dailyPv[todayStr] || 0) + 1;
+        pruneOldDates(summary.dailyPv, 60);
+
+        const writes = [];
+
+        // 2. Increment UV once per IP per day
+        if (!alreadyVisited) {
+          summary.totalUv = (summary.totalUv || 0) + 1;
+          summary.dailyUv = summary.dailyUv || {};
+          summary.dailyUv[todayStr] = (summary.dailyUv[todayStr] || 0) + 1;
+          pruneOldDates(summary.dailyUv, 60);
+
+          writes.push(kv.put(uvCheckKey, '1', { expirationTtl: 26 * 3600 }));
+        }
+
+        writes.push(kv.put(summaryKey, JSON.stringify(summary)));
+        await Promise.all(writes);
       }
     } catch (e) {
       console.warn('Track counter error:', e);
     }
   }
 
-  // Return transparent 1x1 GIF so it can be called via <img src="..."> or fetch()
   return new Response(PIXEL_GIF, {
     status: 200,
     headers: {
