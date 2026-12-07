@@ -404,47 +404,29 @@
 
                 const form = e.target;
                 const formData = new FormData(form);
-                const nameVal = formData.get('name') || '';
-                const phoneVal = formData.get('phone') || '';
-                const planVal = formData.get('plan') || '';
-                const msgVal = formData.get('message') || '';
-
-                formData.append('_subject', `[어댑터 adopter.co.kr] 상담문의: ${nameVal} (${planVal})`);
-                formData.append('사이트출처', '어댑터 (adopter.co.kr) - 홈페이지 제작 & 솔루션');
-
-                const jsonPayload = {
-                    name: `[어댑터 adopter.co.kr] 상담문의`,
-                    _subject: `[어댑터 adopter.co.kr] 상담문의: ${nameVal} (${planVal})`,
-                    사이트출처: '어댑터 (adopter.co.kr) - 홈페이지 제작 & 솔루션',
-                    업체명_성함: nameVal,
-                    연락처: phoneVal,
-                    희망플랜: planVal,
-                    문의내용: msgVal,
-                    email: 'inquiry@adopter.co.kr'
+                const payload = {
+                    site: 'adopter',
+                    category: '상담문의',
+                    name: String(formData.get('name') || '').trim(),
+                    phone: String(formData.get('phone') || '').trim(),
+                    plan: String(formData.get('plan') || '').trim(),
+                    message: String(formData.get('message') || '').trim()
                 };
 
                 try {
-                    const gmailDest = atob('am95a29yZWE3QGdtYWlsLmNvbQ==');
-                    const results = await Promise.allSettled([
-                        fetch(FORMSPREE_URL, {
-                            method: 'POST',
-                            body: formData,
-                            headers: { 'Accept': 'application/json' }
-                        }),
-                        fetch(`https://shipmyform.com/to/${gmailDest}`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                            body: JSON.stringify(jsonPayload)
-                        })
-                    ]);
+                    const response = await fetch('/api/contact', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json().catch(() => ({}));
 
-                    const anyOk = results.some(r => r.status === 'fulfilled' && r.value && r.value.ok);
-                    if (anyOk) {
+                    if (response.ok && data.success) {
                         alert('무료 상담 신청이 성공적으로 접수되었습니다!');
                         window.location.href = window.location.pathname + "?success=true#contact";
                     } else {
-                        setSubmitError('일시적인 전송 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
-                        alert('전송 중 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+                        setSubmitError(data.error || '일시적인 전송 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+                        alert(data.error || '전송 중 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
                     }
                 } catch (error) {
                     console.error('Submission error:', error);
