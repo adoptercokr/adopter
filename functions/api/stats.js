@@ -58,8 +58,9 @@ export async function onRequest(context) {
     'jejumodo', 'theandante9', 'lotto', 'care'
   ];
 
-  const dates = getKSTDates(30);
+  const dates = getKSTDates(31);
   const todayStr = dates[dates.length - 1];
+  const trendDates = dates.slice(0, 30); // Exclude today so chart only shows completed days up to yesterday
   const monthPrefix = todayStr.slice(0, 7) + '-'; // e.g., "2026-12-"
 
   const results = {
@@ -124,8 +125,8 @@ export async function onRequest(context) {
         if (d.startsWith(monthPrefix)) uvMonth += (v || 0);
       }
 
-      // 30-day real UV trend
-      const trend = dates.map(d => dailyUv[d] || 0);
+      // 30-day real UV trend (excluding today, ending yesterday)
+      const trend = trendDates.map(d => dailyUv[d] || 0);
 
       results[site] = {
         pvToday,

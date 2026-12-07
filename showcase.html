@@ -963,7 +963,7 @@
 
       const dots = points.filter((p, i) => i % 5 === 0 || i === points.length - 1).map((p) => `
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.dayAgo === 0 ? '3.5' : '2.2'}" fill="${p.dayAgo === 0 ? '#ffffff' : colorHex}" stroke="${colorHex}" stroke-width="1.8">
-          <title>${p.dayAgo === 0 ? '오늘' : `${p.dayAgo}일 전`}: ${p.val}명</title>
+          <title>${p.dayAgo === 0 ? '어제(마감)' : `${p.dayAgo + 1}일 전`}: ${p.val}명</title>
         </circle>
       `).join('');
 
@@ -1095,7 +1095,7 @@
               <!-- 30-Day Trend Chart -->
               <div class="mb-3">
                 <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1 font-mono">
-                  <span>실적 추이 (최근 30일)</span>
+                  <span>실적 추이 (어제 마감 30일)</span>
                   <span class="text-[10px] text-emerald-600 font-semibold">● ${m.apiType.includes('실시간') ? '실시간 연동' : '통계 연동'}</span>
                 </div>
                 <div class="bg-slate-50/70 p-2 rounded-lg border border-slate-200/70" id="sparkline-container-${m.id}">
@@ -1104,7 +1104,7 @@
                     <span>30일 전</span>
                     <span>20일 전</span>
                     <span>10일 전</span>
-                    <span class="text-slate-600 font-semibold">오늘</span>
+                    <span class="text-slate-600 font-semibold">어제</span>
                   </div>
                 </div>
               </div>
@@ -1203,7 +1203,7 @@
                   <span>30일 전</span>
                   <span>20일 전</span>
                   <span>10일 전</span>
-                  <span class="text-slate-600 font-semibold">오늘</span>
+                  <span class="text-slate-600 font-semibold">어제</span>
                 </div>
               `;
             }
