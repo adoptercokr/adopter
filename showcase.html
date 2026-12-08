@@ -1483,6 +1483,11 @@
       'https://wezip.co.kr': [
         '애드센스 통과 후 고수익 키워드(대출, 세무, 양도세) 매거진 집중 발행',
         '2026 최신 4대보험 및 연봉 실수령액 세법 개정안 자동 반영 계산기 고도화'
+      ],
+      'saju/index.html': [
+        '[무인 광고수익 모델] 24절기 정밀 만세력 엔진 기반 사주팔자 & 커플 궁합 (애드센스)',
+        '[신규 아이디어] 대법원 인명용 한자 8,300자 DB + 81수리·음양오행 무료 이름 짓기 & 감명기',
+        '1단계 100% 무인 무료+애드센스 트래픽 검증 후, 수요 확인 시 PDF 정밀 리포트 확장 검토'
       ]
     };
 
@@ -1812,6 +1817,7 @@
         if (btnRevenue) btnRevenue.className = activeBtnClass;
         if (vRevenue) vRevenue.classList.remove('hidden');
         window.history.replaceState(null, '', '#revenue');
+        window.scrollTo({ top: 0, behavior: 'instant' });
       } else if (tabName === 'docs') {
         if (btnDocs) btnDocs.className = activeBtnClass;
         if (vDocs) vDocs.classList.remove('hidden');
