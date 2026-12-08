@@ -53,19 +53,25 @@
   .tab{padding:7px 13px;font-size:13px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--sub);cursor:pointer}
   .tab:hover{border-color:var(--border2);color:var(--text)}
   .tab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .tab.core-tab{background:#EFF6FF;border:1.5px solid #2563EB;color:#1D4ED8;font-weight:700}
+  .tab.core-tab:hover{background:#DBEAFE;border-color:#1D4ED8;color:#1E40AF}
+  .tab.core-tab.on{background:#1D4ED8;border-color:#1D4ED8;color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(29,78,216,0.28)}
   .tab.boss-tab{border-color:#18181B;font-weight:600}
+  .stat.stat-core{background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;font-weight:700}
   .tw{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th{background:#F9FAFB;padding:12px 14px;text-align:left;font-weight:600;color:var(--sub);border-bottom:1px solid var(--border);white-space:nowrap}
   td{padding:14px;border-bottom:1px solid var(--border);vertical-align:top}
   tr:hover td{background:#FAFAFA}
+  tr.row-core td{background:#F8FAFF}
+  tr.row-core:hover td{background:#EFF6FF}
   .rank-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700;background:var(--soft);color:var(--text);border:1px solid var(--border2)}
   .rank-top{background:var(--accent);color:#fff;border-color:var(--accent)}
   .id{font-family:monospace;font-size:11.5px;color:var(--muted);width:44px}
   .tt{font-weight:700;min-width:210px}
   .tt span{display:block;font-size:11.5px;font-weight:400;color:var(--muted);margin-top:2px}
   .tag-badge{font-size:11px;font-weight:600;padding:3px 7px;border-radius:4px;white-space:nowrap;display:inline-block}
-  .badge-core{background:#EFF6FF;color:#1E40AF;border:1px solid #DBEAFE}
+  .badge-core{background:#2563EB;color:#FFFFFF;border:1px solid #1D4ED8;font-weight:700}
   .badge-boss{background:#FEF2F2;color:#991B1B;border:1px solid #FEE2E2}
   .badge-silver{background:#F0FDF4;color:#166534;border:1px solid #DCFCE7}
   .badge-ai{background:#F3F4F6;color:#374151;border:1px solid #E5E7EB}
@@ -156,9 +162,9 @@ const CAT_LABELS = {
 const D = [
  // ── 객관적 시장 평가 재산정 데이터 (총 56종)
  // [1] 객관적 95% 이상 최상위권: 수요 극심 + 100% 무인 + 초고단가
- ["S01","SILVER","WELFARE","요양원·주간보호센터 등급 비교 지도","건강보험공단 장기요양기관 평가등급 DB",98,"상담 신청 리드 판매 (건당 3~5만 원) + 광고","부모님 요양 시설 알아보는 40~50대 자녀","[시장성 1위] 부모님 시설 입소는 가족의 최대 고민. 건보공단 공공데이터 100% 무인 갱신 가능하며, 시설 매칭 시 건당 수만 원 수수료 발생."],
+ ["C09","CORE","WELFARE","케어맵 · 요양병원·요양원 등급 비교 지도","care.animap.co.kr · 전국 31,721개 시설 건보공단 등급 DB",98,"상담 신청 리드 판매 (건당 3~5만 원) + 광고","부모님 요양 시설 알아보는 40~50대 자녀","[시장성 1위 · 보유] 부모님 시설 입소는 가족의 최대 고민. 건보공단 공공데이터 100% 무인 갱신 및 care.animap.co.kr 구축 완료."],
  ["C01","CORE","FINANCE","위집 (wezip.co.kr)","money-calc · 계산기 12종 + 칼럼 215개",97,"애드센스 (금융 초고단가)","실수령액·DSR·퇴직금·양도세 계산 직장인/사업자","[단가 1위] AI 챗봇이 틀리는 숫자를 1원 단위 수식으로 검증. 금융/대출 광고 단가는 클릭당 수천 원으로 전 웹사이트 분야 중 압도적 최고가."],
- ["M18","AI","MAP","전국 로또 1·2등 명당 지도","매주 토요일 자동 갱신",96,"로또/운세/대출 광고","내 주변 역대 1등 다수 배출점 찾는 직장인","[트래픽 1위] 금·토 전 국민 수백만 검색 폭증. 동행복권 API로 100% 무인 업데이트되며, 0.05초 초경량 렌더링으로 광고 노출 극대화."],
+ ["C10","CORE","MAP","로또명당 · 전국 로또 1·2등 명당 지도","lotto.animap.co.kr · 전국 4,735곳 명당 & AI 번호",96,"로또/운세/대출 광고 (애드센스)","내 주변 역대 1등 다수 배출점 찾는 직장인","[트래픽 1위 · 보유] 금·토 전 국민 검색 폭증. lotto.animap.co.kr 구축 완료 및 0.05초 초경량 지도로 광고 노출 극대화."],
  ["B02","BOSS","MAP","제주 클린하우스 & 재활용도움센터","대표님 제안 · 제주 요일제 무관 배출처",96,"제주 렌터카·숙박 광고 + 애드센스","요일제 배출 놓친 제주도민, 한달살기, 펜션 여행객","[바이럴 1위] 제주도 고유의 극심한 생활 고통(요일제)을 1초 만에 해결. 제주데이터허브 공공데이터로 완전 무인 운영 가능."],
  ["S02","SILVER","WELFARE","복지용구 국가지원 85~100% 대여 계산기","전동침대·휠체어·욕창매트 국비지원 한도",95,"복지용구 사업소 리드 판매 (건당 2~3만)","장기요양등급(1~5등급) 부모님 둔 자녀","[실거래 1위] 연간 160만 원 국비 지원(자부담 0~15%) 계산 후 지역 대여소로 바로 연결. 자녀들의 절박함과 복지용구 업체의 유료 결제 의사 일치."],
  ["C02","CORE","PRINT","글로벌 색칠공부 (ColorWorld)","global-coloring · 도안 55,000+",95,"글로벌 애드센스 + PDF 번들","영미권 부모·유치원교사·홈스쿨링","[글로벌 1위] A4 종이 출력물은 AI가 화면 밖으로 못 뽑아줌. 핀터레스트 봇 연동 시 100% 무인 영미권 고단가(RPM 3~5배) 유입."],
@@ -228,10 +234,10 @@ const D = [
 const TABS = [
   ["ALL","전체 보기"],
   ["TOP","추천도 90% 이상 (최상위)"],
-  ["CORE","[보유] 플랫폼 8종"],
+  ["CORE","★ 보유 플랫폼 10종"],
   ["BOSS","[대표님 제안] 6종"],
-  ["SILVER","[실버 사업] 11종"],
-  ["AI","[신규 발굴] 33종"]
+  ["SILVER","[실버 사업] 10종"],
+  ["AI","[신규 발굴] 32종"]
 ];
 
 let cur="ALL", q="", sortOrder="DESC";
@@ -256,7 +262,7 @@ function getSortedRows(){
 function render(){
   document.getElementById("tabs").innerHTML = TABS.map(([k,l])=>{
     const c = D.filter(r=>match(r,k,"")).length;
-    return `<button class="tab ${k===cur?'on':''} ${k==='BOSS'?'boss-tab':''}" data-k="${k}">${l} (${c})</button>`;
+    return `<button class="tab ${k===cur?'on':''} ${k==='CORE'?'core-tab':''} ${k==='BOSS'?'boss-tab':''}" data-k="${k}">${l} (${c})</button>`;
   }).join("");
 
   const R = getSortedRows();
@@ -266,7 +272,7 @@ function render(){
     const origin = ORIGIN_LABELS[r[1]];
     const cat = CAT_LABELS[r[2]] || r[2];
     const isHigh = r[5] >= 90;
-    return `<tr>
+    return `<tr class="${r[1]==='CORE'?'row-core':''}">
       <td><span class="rank-badge ${isTop?'rank-top':''}">${rank}</span></td>
       <td class="id">${r[0]}</td>
       <td class="tt">${r[3]}<span>${r[4]}</span></td>
@@ -286,13 +292,13 @@ function changeSort(val){
 }
 
 document.getElementById("stats").innerHTML = [
-  `전체 ${D.length}개`,
-  `객관적 90% 이상 ${D.filter(r=>r[5]>=90).length}개`,
-  `보유 플랫폼 ${D.filter(r=>r[1]==='CORE').length}개`,
-  `대표님 제안 ${D.filter(r=>r[1]==='BOSS').length}개`,
-  `실버 사업 ${D.filter(r=>r[1]==='SILVER').length}개`,
-  `신규 발굴 ${D.filter(r=>r[1]==='AI').length}개`
-].map(t=>`<span class="stat">${t}</span>`).join("");
+  { text: `전체 ${D.length}개`, cls: '' },
+  { text: `객관적 90% 이상 ${D.filter(r=>r[5]>=90).length}개`, cls: '' },
+  { text: `★ 보유 플랫폼 ${D.filter(r=>r[1]==='CORE').length}개`, cls: 'stat-core' },
+  { text: `대표님 제안 ${D.filter(r=>r[1]==='BOSS').length}개`, cls: '' },
+  { text: `실버 사업 ${D.filter(r=>r[1]==='SILVER').length}개`, cls: '' },
+  { text: `신규 발굴 ${D.filter(r=>r[1]==='AI').length}개`, cls: '' }
+].map(t=>`<span class="stat ${t.cls}">${t.text}</span>`).join("");
 
 document.getElementById("tabs").addEventListener("click",e=>{ if(e.target.dataset.k){cur=e.target.dataset.k;render();} });
 document.getElementById("q").addEventListener("input",e=>{ 
