@@ -81,6 +81,12 @@
   .bm{font-size:12px;font-weight:600}
   .small{font-size:12px;color:var(--sub)}
   .toast{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;display:none}
+  .memo-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:#fff;color:var(--sub);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s}
+  .memo-btn:hover{border-color:var(--accent);color:var(--text);background:var(--soft)}
+  .memo-btn.has-memo{background:#EEF2FF;border-color:#818CF8;color:#3730A3}
+  .memo-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.45);backdrop-filter:blur(2px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+  .memo-backdrop.open{display:flex}
+  .memo-box{background:#fff;border:1px solid var(--border);border-radius:14px;width:100%;max-width:460px;box-shadow:0 20px 40px rgba(0,0,0,0.16);overflow:hidden}
   footer{margin-top:28px;font-size:12px;color:var(--muted)}
 </style>
 </head>
@@ -134,7 +140,7 @@
 
 <div class="tw">
   <table>
-    <thead><tr><th style="width:48px">순위</th><th class="id">No</th><th>항목</th><th style="width:110px">출처/구분</th><th style="width:90px">세부 분류</th><th style="width:90px">추천도</th><th>수익 모델</th><th>타겟 / 수요</th><th>객관적 시장 평가 사유</th></tr></thead>
+    <thead><tr><th style="width:48px">순위</th><th class="id">No</th><th>항목</th><th style="width:76px;text-align:center">메모</th><th style="width:110px">출처/구분</th><th style="width:90px">세부 분류</th><th style="width:90px">추천도</th><th>수익 모델</th><th>타겟 / 수요</th><th>객관적 시장 평가 사유</th></tr></thead>
     <tbody id="tb"></tbody>
   </table>
 </div>
@@ -142,6 +148,24 @@
 <footer>최종 업데이트 2026-11-19 · 객관적 시장 평가 적용</footer>
 </div>
 <div class="toast" id="toast">노션용 마크다운 표를 복사했습니다</div>
+
+<!-- 심플 메모 모달 -->
+<div class="memo-backdrop" id="memoModal" onclick="if(event.target===this) closeMemoModal()">
+  <div class="memo-box">
+    <div style="padding:14px 18px;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;background:#FAFAFA">
+      <div style="min-width:0">
+        <div style="font-size:11px;font-family:monospace;color:#6B7280" id="memoItemId"></div>
+        <div style="font-size:15px;font-weight:700;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="memoItemTitle"></div>
+      </div>
+      <button onclick="closeMemoModal()" style="border:0;background:transparent;font-size:20px;line-height:1;color:#9CA3AF;cursor:pointer;padding:4px 6px">&times;</button>
+    </div>
+    <div style="padding:16px 18px;max-height:300px;overflow-y:auto" id="memoList"></div>
+    <form onsubmit="event.preventDefault(); addMemo();" style="padding:12px 18px 16px;border-top:1px solid #F3F4F6;display:flex;gap:8px;background:#FAFAFA">
+      <input id="memoInput" type="text" placeholder="메모나 아이디어를 입력하세요..." style="flex:1;padding:9px 12px;font-size:13px;border:1px solid #D1D5DB;border-radius:8px;outline:none;background:#fff" />
+      <button type="submit" style="padding:9px 16px;font-size:13px;font-weight:600;border:0;border-radius:8px;background:#111827;color:#fff;cursor:pointer;white-space:nowrap">추가</button>
+    </form>
+  </div>
+</div>
 
 <script>
 // [id, origin, catKey, title, sub, scorePct(0-100), bm, target, action]
@@ -272,10 +296,13 @@ function render(){
     const origin = ORIGIN_LABELS[r[1]];
     const cat = CAT_LABELS[r[2]] || r[2];
     const isHigh = r[5] >= 90;
+    const memos = getRevMemos(r[0]);
+    const memoLabel = memos.length ? `메모 ${memos.length}` : '메모';
     return `<tr class="${r[1]==='CORE'?'row-core':''}">
       <td><span class="rank-badge ${isTop?'rank-top':''}">${rank}</span></td>
       <td class="id">${r[0]}</td>
       <td class="tt">${r[3]}<span>${r[4]}</span></td>
+      <td style="text-align:center"><button type="button" class="memo-btn ${memos.length?'has-memo':''}" onclick="openMemoModal('${r[0]}')">${memoLabel}</button></td>
       <td><span class="tag-badge ${origin.cls}">${origin.text}</span></td>
       <td><span class="cat-badge">${cat}</span></td>
       <td><span class="pct-badge ${isHigh?'pct-high':''}">${r[5]}%</span></td>
@@ -283,7 +310,7 @@ function render(){
       <td class="small">${r[7]}</td>
       <td class="small">${r[8]}</td></tr>`;
   }).join("")
-  : `<tr><td colspan="9" style="text-align:center;padding:40px;color:#9CA3AF">결과가 없습니다</td></tr>`;
+  : `<tr><td colspan="10" style="text-align:center;padding:40px;color:#9CA3AF">결과가 없습니다</td></tr>`;
 }
 
 function changeSort(val){
@@ -340,6 +367,78 @@ function copyMd(){
     t.style.display="block";
     setTimeout(()=>t.style.display="none",2200);
   });
+}
+
+const DEFAULT_REV_MEMOS = {
+  B06: ['무인 애드센스 광고수익 중심 — 24절기 만세력 계산 엔진 기반 사주/궁합 바이럴'],
+  B05: ['무인 애드센스 광고수익 중심 — 대법원 한자 8,300자 DB 무료 감명기 SEO 유입']
+};
+let activeMemoId = null;
+
+function getRevMemos(id) {
+  try {
+    const raw = localStorage.getItem('rev_memo_' + id);
+    if (raw !== null) return JSON.parse(raw);
+  } catch (e) {}
+  return DEFAULT_REV_MEMOS[id] ? [...DEFAULT_REV_MEMOS[id]] : [];
+}
+
+function saveRevMemos(id, list) {
+  localStorage.setItem('rev_memo_' + id, JSON.stringify(list));
+}
+
+function openMemoModal(id) {
+  const row = D.find(r => r[0] === id);
+  if (!row) return;
+  activeMemoId = id;
+  document.getElementById('memoItemId').textContent = `${row[0]} · ${ORIGIN_LABELS[row[1]].text}`;
+  document.getElementById('memoItemTitle').textContent = row[3];
+  renderMemoList();
+  document.getElementById('memoModal').classList.add('open');
+  setTimeout(() => document.getElementById('memoInput').focus(), 60);
+}
+
+function closeMemoModal() {
+  document.getElementById('memoModal').classList.remove('open');
+  activeMemoId = null;
+}
+
+function renderMemoList() {
+  if (!activeMemoId) return;
+  const list = getRevMemos(activeMemoId);
+  const el = document.getElementById('memoList');
+  if (!list.length) {
+    el.innerHTML = '<div style="text-align:center;padding:24px 0;color:#9CA3AF;font-size:13px">작성된 메모가 없습니다. 아래에서 새 메모를 추가해 보세요.</div>';
+    return;
+  }
+  el.innerHTML = list.map((txt, idx) => `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #E5E7EB;border-radius:8px;margin-bottom:8px;background:#fff">
+      <div style="font-size:13px;color:#1F2937;line-height:1.45;word-break:break-word">${String(txt).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      <button type="button" onclick="deleteMemo(${idx})" style="border:0;background:transparent;color:#9CA3AF;font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="삭제">&times;</button>
+    </div>
+  `).join('');
+}
+
+function addMemo() {
+  if (!activeMemoId) return;
+  const inp = document.getElementById('memoInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  const list = getRevMemos(activeMemoId);
+  list.push(val);
+  saveRevMemos(activeMemoId, list);
+  inp.value = '';
+  renderMemoList();
+  render();
+}
+
+function deleteMemo(idx) {
+  if (!activeMemoId) return;
+  const list = getRevMemos(activeMemoId);
+  list.splice(idx, 1);
+  saveRevMemos(activeMemoId, list);
+  renderMemoList();
+  render();
 }
 
 render();
