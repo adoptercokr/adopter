@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SNS(인스타·페북·유튜브) 자동화 통합 플랜</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 0.75rem; overflow-x: auto; font-size: 0.85rem; font-family: monospace; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10">
+    <div class="flex items-center justify-between pb-6 border-b border-slate-200 mb-6 gap-3">
+      <div>
+        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">MJ STUDIO 공식 기획서 &amp; 가이드</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">SNS(인스타·페북·유튜브) 자동화 통합 플랜</h1>
+      </div>
+      <a href="../showcase.html#docs" class="text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+        ← 문서 목록
+      </a>
+    </div>
+    <div class="prose prose-slate max-w-none">
+      <pre><code># [취합·예정] SNS(인스타·페이스북·유튜브·핀터레스트) 무인 자동화 통합 플랜
+
+본 문서는 MJ STUDIO 내 각 프로젝트(루나 뮤직, 에이전트 튜브, 어댑터, 애니맵, 컬러밥)에 흩어져 있던 SNS·영상 자동화 계획을 하나로 취합·정리한 통합 실행 계획서입니다.
+
+---
+
+## 1. 유튜브 100% 무인 운영 자동화 (03-Luna · 04-Tube)
+### ① AI 음악 채널 무인 운영 (Agent Luna)
+- **트렌드 스캔**: 구글 트렌드·유튜브 인기 영상·틱톡 트렌드 키워드 자동 추출
+- **비주얼·음원 생성**: 테마별 고화질 AI 썸네일 및 배경 비주얼 생성 + AI 음원 결합
+- **SEO &amp; 예약 발행**: 시청 유도 제목·설명란·해시태그 자동 생성 후 `YouTube Data API`로 골든타임 자동 예약 업로드
+- **피드백 루프**: 업로드 후 조회수·CTR·시청 지속 시간 데이터 기반 다음 프롬프트 자율 개선
+
+### ② 성장형 유튜브 &amp; 캐릭터 쇼츠 (Agent Tube · 어도비 애니메이터)
+- **후킹 &amp; Anti-AI 대본**: 0.5초 후킹 제목 3안 + 구어체 단문 리듬 대본(`방구석 퇴사자` 및 캐릭터 채널)
+- **캐릭터 영상 자동화**: 어도비 캐릭터 애니메이터 자동 립싱크 + 표정 트리거를 통한 쇼츠(9:16)·롱폼(16:9) 양산
+
+---
+
+## 2. 인스타그램 · 페이스북 무인 연동 (Meta Graph API)
+### ① 1소스 멀티 유즈(OSMU) 콘텐츠 자동 발행
+- **애니맵(animap.co.kr) / wezip(wezip.co.kr)**: 매거진·칼럼 1편 발행 시 핵심 요약 카드뉴스(1080×1080) 또는 릴스(9:16) 자동 생성
+- **동시 배포**: `Meta Graph API`를 통해 **인스타그램 비즈니스 계정 + 페이스북 페이지**에 해시태그·원문 링크와 함께 예약 자동 포스팅
+
+### ② 어댑터(adopter.co.kr) 소상공인 영업 데이터 연계
+- 네이버 스마트플레이스 숙박·매장 크롤링 시 **인스타그램·페이스북·블로그 링크 자동 추출** (`구글 시트 K~M열`)
+- 제작 완료된 샘플 홈페이지 URL과 함께 DM/이메일 제안 자동화
+
+---
+
+## 3. 핀터레스트(Pinterest) 글로벌 트래픽 자동화 (ColorBob)
+- **대상**: 글로벌 색칠공부 플랫폼 `colorbob.com` (62,000+ 도안)
+- **파이프라인**: 신규/인기 도안 이미지 + 영문 SEO 제목 + 상세페이지 URL을 `Pinterest API` 또는 RSS 자동 핀 보드로 주기적 발행
+- **목적**: 영미권 부모·교사 유입 극대화를 통한 고단가(RPM 3~5배) 글로벌 애드센스 수익 창출
+
+---
+
+## 4. 단계별 구축 로드맵 (우선순위)
+1. **1단계 (유튜브 API &amp; 스케줄러 연결)**: `YouTube Data API v3` OAuth 연동 및 예약 업로드 스크립트 가동
+2. **2단계 (Meta Graph API 인스타·페북 동시 발행)**: 카드뉴스 자동 이미지 렌더링 + 인스타/페북 페이지 동시 업로드
+3. **3단계 (핀터레스트 &amp; OSMU 통합 크론)**: `animap`·`wezip`·`colorbob` 콘텐츠 발행 시 전 SNS 채널 자동 전파 완성
+</code></pre>
+    </div>
+  </div>
+</body>
+</html>
