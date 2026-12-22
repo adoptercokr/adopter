@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스케치업(SketchUp) 2D/3D 도면 자동 생성 가이드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 0.75rem; overflow-x: auto; font-size: 0.85rem; font-family: monospace; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10">
+    <div class="flex items-center justify-between pb-6 border-b border-slate-200 mb-6 gap-3">
+      <div>
+        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">MJ STUDIO 공식 기획서 &amp; 가이드</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">스케치업(SketchUp) 2D/3D 도면 자동 생성 가이드</h1>
+      </div>
+      <a href="../showcase.html#docs" class="text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+        ← 문서 목록
+      </a>
+    </div>
+    <div class="prose prose-slate max-w-none">
+      <pre><code># 스케치업 2D 구조물 측면도 자동 생성 작업 가이드
+
+본 문서는 **태양양 3호 태양광 발전소 2D 구조물 측면도**를 처음부터 끝까지 스케치업(SketchUp 2017 Make)에서 100% 자동 생성하고 수정/재생성할 수 있도록 정리한 표준 작업 가이드입니다.
+
+---
+
+## 📌 절대 준수 원칙 (MJ 대표님 지침)
+
+1. **100% 네이티브 치수선 &amp; 텍스트 필수**:
+   - 도면에 표시되는 수치, 치수선, 부재명, 수량, 각도(18°, 13° 등)는 이미지에 그려 넣거나 덮어씌우지 말고, 반드시 스케치업 네이티브 객체(`add_dimension_linear`, `add_3d_text`)로 생성합니다.
+2. **불필요한 텍스트/도형 그림 작성 금지**:
+   - &#x27;공장&#x27; 등 무의미하거나 임의로 작성된 범용 단어/그림 텍스트를 절대로 도면에 그려 넣지 않습니다.
+   - 도면 규격서에 명시된 핵심 부재명, 치수, 축선(Y1~Y4 Grid), 각도만 깔끔하게 구성합니다.
+3. **한글 인코딩 방지 브릿지 경로 사용**:
+   - Windows Ruby 2.0 (SketchUp 2017 내장) 환경의 한글 경로 문제를 방지하기 위해, 실행 폴더는 영문 경로 `C:\Users\mj\sketchup_work\`를 사용합니다.
+
+---
+
+## 🚀 처음부터 자동 생성하는 방법 (Step-by-Step)
+
+### 1단계: 작업 환경 준비
+1. 스케치업 2017 Make를 실행합니다.
+2. `C:\Users\mj\sketchup_work\` 폴더를 확인하고, `frame.rb` 스크립트를 배치합니다.
+
+### 2단계: 스케치업 루비 콘솔 연동 (1회 실행)
+스케치업 상단 메뉴 `Window` -&gt; `Ruby Console`을 열고 아래 폴링 브릿지 코드를 입력 후 Enter를 누릅니다:
+
+```ruby
+UI.start_timer(1, true) { if File.exist?(&#x27;C:/Users/mj/sketchup_work/cmd.rb&#x27;); load(&#x27;C:/Users/mj/sketchup_work/cmd.rb&#x27;); File.delete(&#x27;C:/Users/mj/sketchup_work/cmd.rb&#x27;); end }
+```
+
+### 3단계: 도면 자동 생성 및 SKP/PNG 추출
+`C:\Users\mj\sketchup_work\cmd.rb` 파일에 아래 내용을 작성하면 즉시 도면이 자동 빌드되고, SKP 및 PNG로 저장됩니다:
+
+```ruby
+load &#x27;C:/Users/mj/sketchup_work/frame.rb&#x27;
+model = Sketchup.active_model
+view = model.active_view
+view.zoom_extents
+view.write_image(&#x27;C:/Users/mj/sketchup_work/frame_final_native.png&#x27;, 2560, 1440, true)
+model.save(&#x27;C:/Users/mj/sketchup_work/태양양3호_구조물측면도.skp&#x27;)
+File.open(&#x27;C:/Users/mj/sketchup_work/result.txt&#x27;, &#x27;w&#x27;) { |f| f.puts &quot;OK\nfinal_saved&quot; }
+```
+
+---
+
+## 📂 주요 파일 위치 및 역할
+
+| 파일명 | 위치 | 설명 |
+| :--- | :--- | :--- |
+| `구조물측면도_최종.rb` | `c:\nas\mj\비즈니스\유튜브-SNS-캐릭터-애니\ai사이트\AI-mj공작실\sketchup\` | 측면도 전체 형상 및 치수선 자동 생성 루비 소스 |
+| `구조물측면도_최종.rb` | `c:\nas\mj\비즈니스\유튜브-SNS-캐릭터-애니\ai사이트\AI-mj공작실\스케치업ai\` | 스케치업 AI 전용 백업 소스 |
+| `태양양3호_구조물측면도.skp` | `C:\Users\mj\sketchup_work\` | 완성된 최종 2D/3D 스케치업 도면 파일 |
+| `frame_final_native.png` | `C:\Users\mj\sketchup_work\` | 2560x1440 고해상도 최종 랜더링 이미지 |
+| `README_스케치업_2D도면_자동생성가이드.md` | `스케치업ai` &amp; `sketchup` 폴더 | 본 표준 운영 지침 문서 |
+
+---
+
+## 🏗️ 모델 구조 및 사양 정의
+
+- **스팬 (SPAN)**: 15,000mm (Y1, Y2=5m, Y3=10m, Y4=15m)
+- **주 기둥**: H-588x300x12x20 (SM490), 처마 높이 13m
+- **지붕 경사**: 좌측 18°, 우측 13° (지붕보 600mm depth)
+- **태양광 모듈**: HD645w (2465 * 1134 * 30), 좌측 빔 7015mm, 우측 빔 7415mm
+- **포스트 높이**: 우측 1201mm, 2195mm, 3184mm, 4172mm
+- **치수선 엔티티**: `add_dimension_linear`, `add_3d_text` 100% 레이어 분리 및 오프셋 적용
+</code></pre>
+    </div>
+  </div>
+</body>
+</html>

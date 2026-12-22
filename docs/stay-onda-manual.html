@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>숙박업(ONDA · 희스테이) 3분 초고속 제작 및 운영 매뉴얼</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 0.75rem; overflow-x: auto; font-size: 0.85rem; font-family: monospace; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10">
+    <div class="flex items-center justify-between pb-6 border-b border-slate-200 mb-6 gap-3">
+      <div>
+        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">MJ STUDIO 공식 기획서 &amp; 가이드</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">숙박업(ONDA · 희스테이) 3분 초고속 제작 및 운영 매뉴얼</h1>
+      </div>
+      <a href="../showcase.html#docs" class="text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+        ← 문서 목록
+      </a>
+    </div>
+    <div class="prose prose-slate max-w-none">
+      <pre><code># ⚡ 숙박업 웹사이트 3분 초고속 제작 매뉴얼 (Stay Website Fast-Track Guide)
+
+본 문서는 의뢰가 들어왔을 때 **마스터 템플릿(`templates/01-stay/`)을 복제하여 3분 만에 신규 감성 숙소 사이트를 완결**하는 표준 실무 매뉴얼입니다.
+
+---
+
+## ⏱️ 전체 소요 시간: 약 3분
+- **1단계**: 템플릿 폴더 복사 및 프로젝트 생성 (20초)
+- **2단계**: `stay_config.js` 정보 기입 (1분)
+- **3단계**: 숙소 사진 10~30장 `img/` 폴더에 넣기 (1분)
+- **4단계**: GitHub 푸시 및 Vercel 자동 배포 (30초)
+
+---
+
+## [1단계] 템플릿 복사 및 프로젝트 생성 (PowerShell)
+
+신규 숙소명(예: `jeju-aewolstay`)으로 폴더를 복제합니다.
+
+```powershell
+# 1. 01-Nova-Web-Studio 경로로 이동
+cd &quot;c:\nas\mj\비즈니스\유튜브-SNS-캐릭터-애니\ai사이트\AI-mj공작실\01-Nova-Web-Studio&quot;
+
+# 2. 마스터 템플릿을 신규 숙소 폴더명으로 복제
+Copy-Item -Recurse &quot;.\adopter\templates\01-stay&quot; -Destination &quot;.\jeju-aewolstay&quot;
+
+# 3. 신규 프로젝트 폴더로 이동
+cd &quot;.\jeju-aewolstay&quot;
+```
+
+---
+
+## [2단계] &#x27;stay_config.js&#x27; 데이터 기입 (토큰 최소화 핵심)
+
+`index.html`을 수정할 필요가 전혀 없습니다!
+오직 **`stay_config.js` 파일 하나만 열어** 숙소의 정보를 입력합니다.
+
+```javascript
+// stay_config.js 예시
+const STAY_CONFIG = {
+  // 1. 기본 브랜드 정보
+  brandName: &quot;애월온담&quot;,
+  brandSubtitle: &quot;Jeju Private Poolvilla&quot;,
+  tagline: &quot;바다와 돌담이 머무는 고요한 쉼의 공간&quot;,
+  
+  // 2. 사업자 및 위치 정보
+  owner: &quot;홍길동&quot;,
+  businessNo: &quot;123-45-67890&quot;,
+  address: &quot;제주특별자치도 제주시 애월읍 고내로 12&quot;,
+  phone: &quot;010-1234-5678&quot;,
+  email: &quot;aewolstay@gmail.com&quot;,
+  domain: &quot;aewolstay.co.kr&quot;,
+  kakaoChatUrl: &quot;http://pf.kakao.com/_xxxxxx/chat&quot;,
+  naverMapUrl: &quot;https://map.naver.com/v5/search/...&quot;,
+
+  // 3. 유튜브 영상 연동 (쇼츠 ID)
+  youtubeIntroId: &quot;f09Xfn1fHm8&quot;,   // 메인 히어로 100vh 비디오 배경
+  youtubeTourId: &quot;JG92-0fSScQ&quot;,    // 공간 전체 둘러보기 모달 영상
+
+  // 4. 요금 및 인원 규정
+  pricing: {
+    weekday: 200000,               // 평일 1박 기본요금
+    weekend: 230000,               // 주말/공휴일 1박 기본요금
+    baseGuests: 4,                 // 기준 인원
+    maxGuests: 8,                  // 최대 수용 인원
+    extraGuestFee: 10000,          // 기준 초과 1인 1박당 추가금
+    minNights: 2,                  // 최소 숙박일 (예: 2박 또는 3박)
+    discounts: {
+      days7: 10,                   // 7박 이상 할인율 (%)
+      days14: 15,                  // 14박 이상 할인율 (%)
+      days28: 20                   // 28박 이상 할인율 (%)
+    },
+    depositLessThan7: 200000,      // 7박 미만 보증금
+    depositMoreThan7: 300000       // 7박 이상 보증금
+  },
+
+  // 5. 3대 무료 제로 혜택
+  freeBenefits: [
+    { title: &quot;단독 야외 수영장&quot;, desc: &quot;온수 추가비 0원 / 사계절 프라이빗 이용&quot; },
+    { title: &quot;프라이빗 온수 자쿠지&quot;, desc: &quot;추가 요금 0원 / 힐링 노천 스파&quot; },
+    { title: &quot;독립 바베큐 썬룸&quot;, desc: &quot;웨버 그릴 대여료 0원 / 쾌적한 사계절 공간&quot; }
+  ],
+
+  // 6. 공간 사진 매핑 (img/ 폴더 내 파일명)
+  photos: [
+    { src: &quot;./img/pool1.jpg&quot;, cat: &quot;pool-jacuzzi&quot;, title: &quot;야외 단독 수영장&quot; },
+    { src: &quot;./img/living1.jpg&quot;, cat: &quot;living&quot;, title: &quot;패밀리 거실&quot; },
+    // ...
+  ],
+
+  // 7. 주변 추천 명소 &amp; 맛집 BEST 8
+  spots: [
+    { type: &quot;tour&quot;, title: &quot;한담해변 산책로&quot;, time: &quot;차량 3분&quot;, desc: &quot;에메랄드빛 해안 산책로&quot; },
+    // ...
+  ]
+};
+```
+
+---
+
+## [3단계] 사진 파일 배치 (`img/` 폴더)
+
+- 클라이언트가 제공한 숙소 사진을 `img/` 폴더에 넣습니다.
+- 파일명은 영문 소문자 또는 한글로 깔끔하게 정리합니다. (`pool1.jpg`, `living1.jpg` 등)
+- 용량이 너무 큰 경우(1장당 10MB 이상), 1920px 이하로 일괄 리사이징 권장.
+
+---
+
+## [4단계] GitHub Push 및 Vercel 자동 배포
+
+```powershell
+# 1. 새 Git 레포지토리 초기화 및 커밋
+git init
+git add .
+git commit -m &quot;feat: 첫 번째 릴리즈&quot;
+
+# 2. GitHub 원격 저장소 연결 (GitHub 웹에서 새 레포 생성 후 URL 복사)
+git branch -M main
+git remote add origin https://github.com/adoptercokr/신규저장소명.git
+git push -u origin main
+```
+
+- GitHub에 푸시되면 Vercel이 자동으로 감지하여 10초 만에 실시간 웹사이트가 배포됩니다.
+- Vercel 대시보드에서 클라이언트의 커스텀 도메인(예: `aewolstay.co.kr`)을 연결하면 모든 작업이 완료됩니다!
+
+
+========================================
+
+# 온다(ONDA) 템플릿 기반 숙박업 홈페이지 제작 표준 가이드
+
+본 문서는 `tpl-11-onda-coastal` (온다 스타일) 템플릿을 이용해 고객 숙박업소 홈페이지와 모바일 입실·이용안내문을 제작·배포하는 표준 매뉴얼입니다.  
+(연동 스킬: `.agents/skills/stay-onda-builder/SKILL.md`)
+
+---
+
+## 1. 디렉토리 및 URL 규칙
+
+| 항목 | 경로 / URL |
+| :--- | :--- |
+| **원본 템플릿** | `01-Nova-Web-Studio/stay/templates/tpl-11-onda-coastal/index.html` |
+| **고객 사이트 폴더** | `01-Nova-Web-Studio/stay/Customer/&lt;slug&gt;/` (`index.html`, `guide.html`, `img/`) |
+| **라이브 홈페이지** | `https://stay.adopter.co.kr/&lt;slug&gt;/` |
+| **라이브 이용안내문** | `https://stay.adopter.co.kr/&lt;slug&gt;/guide` |
+| **배포 스크립트** | `python 01-Nova-Web-Studio/stay/scratch/deploy_stay_to_cf.py` |
+
+&gt; 참고: `adopter/functions/[[path]].js`에 `/Customer/*` → `/*` 301 리다이렉트가 설정되어 있어 짧은 주소로만 노출됩니다.
+
+---
+
+## 2. 필수 체크리스트 (제작 시 100% 준수)
+
+- [ ] **파비콘 제거**: `&lt;link rel=&quot;icon&quot; href=&quot;data:,&quot;&gt;`
+- [ ] **한글 헤더 &amp; 히어로**: 영문 서브텍스트/제목 대신 한글 숙소명·지역 설명 사용
+- [ ] **접속일(오늘) 기준 자동 날짜 세팅**:
+  - `viewYear`, `viewMonth`, `checkInStr`, `checkOutStr` 모두 `new Date()` 오늘/내일 기준 초기화
+  - 히어로 플로팅 바 체크인/아웃 텍스트도 초기 렌더링 시 오늘/내일로 자동 표시
+- [ ] **견적 복사 → 팝업 → 톡톡/예약 이동 (`confirmCopyAndGo`)**:
+  - 클릭 즉시 클립보드 복사 + `alert()` 안내 팝업 표시 후 `window.location.href`로 실제 톡톡/네이버 예약 이동 (기존 메일 발송 폼 사용 금지)
+- [ ] **실제 네이버 예약 URL 연결**: `m.booking.naver.com` 실제 예약 링크 및 `talk.naver.com` 문의 링크 연결
+- [ ] **로컬 이미지 최적화**: 네이버 플레이스 실제 사진 12~18장을 `img/`에 JPEG 리사이즈 저장 (외부 URL 핫링크 차단 방지)
+- [ ] **모바일 이용안내문(`guide.html`)**: `호스트용 문자·카톡` 배너 제거, 투숙객 전용 UI 유지
+- [ ] **문법 검증 및 라이브 확인**: `node --check` 통과 후 배포, `200 OK` 확인 및 구글 시트 `배포완료` 반영
+</code></pre>
+    </div>
+  </div>
+</body>
+</html>
