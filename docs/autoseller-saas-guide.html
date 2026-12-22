@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ AutoSeller SaaS 전환 &amp; 상용화 마스터 가이드 (버전 1)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
+      <div>
+        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">MJ STUDIO 공식 기획서 · 버전 1</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">MJ AutoSeller SaaS 전환 &amp; 상용화 마스터 가이드</h1>
+        <p class="text-xs text-slate-500 mt-1">타오바오 → 카페24 자동화 솔루션을 월 구독형 SaaS / 설치형 라이선스로 확장하기 위한 설계서</p>
+      </div>
+      <a href="../showcase.html#docs" class="text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+        ← 문서 목록
+      </a>
+    </div>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">1. 현재 구조 vs SaaS 전환 시 필수 변경 사항 4가지</h2>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 text-slate-700 text-xs">
+            <tr>
+              <th class="p-3">영역</th>
+              <th class="p-3">현재 구조 (1인 로컬용)</th>
+              <th class="p-3">SaaS 전환 후 (멀티테넌트 상용)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+            <tr>
+              <td class="p-3 font-bold">DB &amp; 설정</td>
+              <td class="p-3 text-slate-600">단일 SQLite(products.db) + 단일 settings.json</td>
+              <td class="p-3 text-indigo-700 font-semibold">PostgreSQL(Supabase) user_id 격리 + 암호화 토큰</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold">타오바오 수집</td>
+              <td class="p-3 text-slate-600">로컬 PC Chrome / Playwright 세션</td>
+              <td class="p-3 text-indigo-700 font-semibold">크롬 확장프로그램(하이브리드) 또는 유저별 프록시</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold">이미지 저장소</td>
+              <td class="p-3 text-slate-600">로컬 디스크(static/uploads) + localhost 프록시</td>
+              <td class="p-3 text-indigo-700 font-semibold">Cloudflare R2 / AWS S3 + CDN URL</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold">결제 &amp; 권한</td>
+              <td class="p-3 text-slate-600">없음 (무제한 단일 사용자)</td>
+              <td class="p-3 text-indigo-700 font-semibold">포트원/토스페이먼츠 정기결제 + 월 한도 통제</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">2. 현실적인 사업화 2대 모델 비교</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold text-indigo-700">A안 (가장 추천 · 정식 웹 SaaS)</div>
+          <h3 class="font-bold text-slate-900">하이브리드 SaaS (웹 + 크롬 확장)</h3>
+          <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+            <li>수집만 유저 PC 크롬 확장프로그램이 담당 (유저 IP/쿠키 사용으로 타오바오 차단 방지)</li>
+            <li>가공·번역·이미지 보정·카페24 등록·주문관리는 클라우드 웹에서 처리</li>
+            <li>서버 프록시 비용 0원, 월 구독 마진 극대화</li>
+          </ul>
+        </div>
+        <div class="border border-slate-200 bg-slate-50 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold text-slate-600">B안 (최단기 출시 · 2~3주)</div>
+          <h3 class="font-bold text-slate-900">EXE 설치형 + 라이선스 구독 서버</h3>
+          <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+            <li>기존 로컬 코드를 EXE로 패키징하고 로그인 시 구독 만료일만 서버에서 확인</li>
+            <li>서버 트래픽·스토리지 유지비 거의 0원</li>
+            <li>초기 유료 고객 시장 검증용으로 가장 빠른 루트</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">3. SaaS 전환 4단계 로드맵</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 border border-slate-200 rounded-xl">
+          <div class="font-bold text-slate-900 mb-1">Phase 1. 멀티테넌트 인증·DB</div>
+          <p class="text-slate-600">Supabase Auth/JWT 로그인, user_id별 데이터 격리, 카페24 OAuth 공용 콜백 URL 통합</p>
+        </div>
+        <div class="p-3.5 border border-slate-200 rounded-xl">
+          <div class="font-bold text-slate-900 mb-1">Phase 2. 클라우드 이미지 스토리지</div>
+          <p class="text-slate-600">Cloudflare R2 이미지 업로드 전환, 무료 번역 기본 + AI 크레딧 과금 분리</p>
+        </div>
+        <div class="p-3.5 border border-slate-200 rounded-xl">
+          <div class="font-bold text-slate-900 mb-1">Phase 3. 크롬 확장 수집기</div>
+          <p class="text-slate-600">타오바오 검색/상세 페이지에서 버튼 클릭 시 내 SaaS 계정으로 즉시 상품 전송</p>
+        </div>
+        <div class="p-3.5 border border-slate-200 rounded-xl">
+          <div class="font-bold text-slate-900 mb-1">Phase 4. 요금제 및 정기결제</div>
+          <p class="text-slate-600">Starter(3.9만) / Pro(7.9만) / Agency(14.9만) 플랜별 등록 수량·몰 연동 수 제한</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

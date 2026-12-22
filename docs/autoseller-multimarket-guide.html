@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ AutoSeller 멀티마켓 완전자동 무인 등록 가이드 (버전 2)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
+      <div>
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">MJ STUDIO 공식 기획서 · 버전 2</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">멀티마켓(카페24 다중몰·스마트스토어·쿠팡) 완전자동 등록 가이드</h1>
+        <p class="text-xs text-slate-500 mt-1">기존 AutoSeller 엔진을 활용해 여러 쇼핑몰과 오픈마켓에 무인 자동 등록하는 확장 설계서</p>
+      </div>
+      <a href="../showcase.html#docs" class="text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+        ← 문서 목록
+      </a>
+    </div>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">1. 마켓별 연동 가능 여부 및 우선순위</h2>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 text-slate-700 text-xs">
+            <tr>
+              <th class="p-3">대상 마켓</th>
+              <th class="p-3">연동 방식</th>
+              <th class="p-3">구축 난이도</th>
+              <th class="p-3">핵심 구현 포인트</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+            <tr>
+              <td class="p-3 font-bold">카페24 (다중 몰)</td>
+              <td class="p-3">기존 OAuth2 API 확장</td>
+              <td class="p-3 text-emerald-700 font-bold">가장 쉬움 (1순위)</td>
+              <td class="p-3 text-slate-600">다중 몰 테이블로 확장, 몰별 마진·배송비·카테고리 분리 적용</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold">네이버 스마트스토어</td>
+              <td class="p-3">커머스 API (공식)</td>
+              <td class="p-3 text-blue-700 font-bold">보통 (2순위)</td>
+              <td class="p-3 text-slate-600">커머스 앱 등록 + 고정 IP 화이트리스트 + 표준 카테고리 매핑</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-bold">쿠팡 (Wing)</td>
+              <td class="p-3">Open API (HMAC 서명)</td>
+              <td class="p-3 text-amber-700 font-bold">중상 (3순위)</td>
+              <td class="p-3 text-slate-600">카테고리별 필수 고시정보·구매/검색 옵션 규격 템플릿화</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">2. 완전자동 무인 등록 5단계 파이프라인</h2>
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+          <span class="font-bold text-slate-900">① 예약 수집:</span> 지정된 타오바오 키워드·상점 URL 주기적 스캔 및 기존 DB 중복 자동 제외
+        </div>
+        <div class="p-3.5 rounded-xl border border-red-200 bg-red-50/50">
+          <span class="font-bold text-red-700">② 안전 게이트(Safety Gate) ★필수★:</span> 상표권/지재권 브랜드 금지어, KC인증 필요 품목 자동 차단 및 최소 판매량 필터링
+        </div>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+          <span class="font-bold text-slate-900">③ 무인 가공 (0토큰):</span> 무료 번역 + 노이즈 제거 + 이미지 중국어 지우기/자동 보정 + 마켓별 판매가·마진 자동 산출
+        </div>
+        <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50">
+          <span class="font-bold text-emerald-800">④ 멀티마켓 자동 분배 등록:</span> 카페24 다중 몰·스마트스토어·쿠팡 API 순차 전송 (일일 등록 상한 준수)
+        </div>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+          <span class="font-bold text-slate-900">⑤ 사후 동기화:</span> 타오바오 품절/가격 급등 시 등록 마켓 판매중지 + 전체 마켓 주문을 구글 시트 1곳으로 통합 수집
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-2 bg-amber-50 border border-amber-200 rounded-xl p-4">
+      <h3 class="text-sm font-bold text-amber-900">운영 시 반드시 지켜야 할 2가지 원칙</h3>
+      <ul class="text-xs text-amber-900 space-y-1 list-disc pl-4">
+        <li><b>지재권·가품 페널티 방어:</b> 스마트스토어와 쿠팡은 상표권 침해 키워드나 동일 상품 도배 시 판매 정지 위험이 크므로 금지어 사전(Blacklist)과 일일 등록 건수 제한을 반드시 적용해야 합니다.</li>
+        <li><b>타오바오 세션 유지:</b> 무인 수집 중 로그인 쿠키 만료·슬라이드 캡차 발생 시 즉시 중단 및 알림 후 재로그인하여 이어 수집하는 구조가 안전합니다.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ AutoSeller EXE 패키징 및 상용 판매 가이드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 0.75rem; overflow-x: auto; font-size: 0.85rem; font-family: monospace; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10">
+    <div class="flex items-center justify-between pb-6 border-b border-slate-200 mb-6">
+      <div>
+        <span class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-300 px-2.5 py-0.5 rounded-full">MJ STUDIO 공식 기획서 &amp; 가이드</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">MJ AutoSeller EXE 패키징 및 상용 판매 가이드</h1>
+      </div>
+      <a href="../showcase.html#docs" class="text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+        ← 문서 목록
+      </a>
+    </div>
+    <div class="prose prose-slate max-w-none">
+      <pre><code># MJ AutoSeller Windows EXE 패키징 &amp; 상용 판매 구축 가이드
+
+이 문서는 **MJ AutoSeller (`Taobao_Cafe24_AutoSeller`)**를 다른 Windows PC에 Node.js/Python 수동 설치 없이 원클릭으로 설치·실행 가능한 **`.exe` 설치 파일(`MJ_AutoSeller_Setup.exe`)**로 만들고, 나아가 **유료 상용 판매(라이선스 인증·개인정보 분리·자동 업데이트)**까지 확장할 때 AI 에이전트에게 그대로 전달해 즉시 구현할 수 있도록 정리한 실행 지침서입니다.
+
+---
+
+## 1. AI 에이전트 즉시 실행용 마스터 프롬프트
+
+나중에 배포/판매 작업을 시작할 때 아래 문구를 이 파일 경로와 함께 전달하세요:
+
+```markdown
+[MJ_AutoSeller_EXE배포_상용화_가이드.md] 명세에 따라 현재 Taobao_Cafe24_AutoSeller 프로젝트를
+다른 Windows PC에서도 설치·실행 가능한 단일 설치형 EXE(MJ_AutoSeller_Setup.exe)로 패키징하고,
+개인 설정/DB가 포함되지 않은 클린 배포 빌드 및 라이선스 인증 구조를 구현해줘.
+```
+
+---
+
+## 2. 단계별 기술 구현 명세 (Phase 1 ~ Phase 4)
+
+### Phase 1. 프론트엔드 정적 빌드 &amp; FastAPI 단일 서버 통합 (Node.js 제거)
+다른 PC에 Node.js를 설치하지 않도록 Next.js를 정적 HTML/JS 번들로 뽑아 FastAPI(`127.0.0.1:8000`)가 화면과 API를 동시에 서빙하도록 통합합니다.
+
+1. **`frontend/next.config.ts` 수정**:
+   - `output: &#x27;export&#x27;` 및 `images: { unoptimized: true }` 설정.
+   - `trailingSlash: true` 적용 (정적 라우팅 `/sourcing/`, `/manage/`, `/edit/` 등 직접 접속 시 404 방지).
+2. **프론트엔드 API 주소 상대경로/자동화**:
+   - `http://127.0.0.1:8000` 하드코딩을 `process.env.NEXT_PUBLIC_API_BASE || &#x27;&#x27;` (또는 브라우저 실행 시 현재 origin/포트 자동 사용)로 통일해, 정적 통합 모드에서는 동일 origin(`http://127.0.0.1:8000`)으로 통신하고 개발 모드(`localhost:3000`)도 계속 호환되게 유지.
+3. **`backend/main.py` 정적 파일 마운트**:
+   - `frontend/out` 폴더(또는 번들 내 `web_dist/`)를 FastAPI 마지막 라우트에 `StaticFiles(directory=..., html=True)`로 마운트.
+   - `/api/*` 및 `/static/uploads/*` 라우트 우선순위 유지.
+
+---
+
+### Phase 2. 데스크톱 런처 &amp; Playwright 자동 초기화 (`launcher.py`)
+사용자가 바탕화면 아이콘을 더블클릭하면 콘솔 창 없이 깔끔한 앱 창(또는 브라우저)이 뜨고, **창을 닫으면 백엔드 서버와 모든 백그라운드 프로세스가 즉시 종료**되도록 만듭니다.
+
+1. **실행 흐름 (`backend/launcher.py`)**:
+   - 포트 충돌 방지: `127.0.0.1:8000` (또는 사용 가능한 빈 포트) 확인 후 `uvicorn`을 데몬 스레드로 실행.
+   - 사용자 데이터 디렉토리 분리: 실행 파일 내부(`_MEIPASS`)가 아닌 Windows `%LOCALAPPDATA%\MJ_AutoSeller\` 폴더에 `autoseller.db`, `settings.json`, `uploads/`, `taobao_state.json`, `playwright-browsers/`를 저장. (업데이트/재설치 시에도 사용자 데이터가 날아가지 않도록 보장)
+   - **Playwright Chromium 최초 1회 자동 설치**: `%LOCALAPPDATA%\MJ_AutoSeller\playwright-browsers`에 브라우저가 없으면 안내 프로그레스 창을 띄우고 `playwright install chromium` (또는 동봉된 브라우저 압축 해제) 1회 수행.
+   - **UI 창 실행**: `pywebview.create_window(&quot;MJ AutoSeller&quot;, f&quot;http://127.0.0.1:{port}&quot;, width=1360, height=860)`로 네이티브 창을 열거나, 크롬/엣지 앱 모드(`--app=...`)로 실행. 창 종료 시 서버 프로세스 즉시 `os._exit(0)` 종료.
+
+---
+
+### Phase 3. Windows EXE 빌드 &amp; 원클릭 설치 파일 (`PyInstaller` + `Inno Setup`)
+1. **PyInstaller 빌드 (`build_exe.spec` / `build_release.bat`)**:
+   - 포함할 데이터: `frontend/out` → `web_dist/`, 한글 폰트(`Malgun Gothic` 또는 무료 오픈폰트 `NanumGothic.ttf`), RapidOCR ONNX 모델 파일, `ddddocr` 모델 파일.
+   - 반드시 **제외할 파일**:
+     - `backend/models/settings.json` (판매자 개인 카페24 키·토큰 유출 방지)
+     - `backend/autoseller.db` / `products.db` (개인 수집 상품 DB 제외)
+     - `backend/static/uploads/*` (개인 테스트 이미지 제외)
+     - `taobao_state.json` (개인 타오바오 로그인 쿠키 제외)
+   - `--onedir` 모드 권장 (`--onefile`은 실행할 때마다 수백 MB 압축 해제로 10~20초 지연되며 백신 오탐률이 높음).
+2. **Inno Setup 설치 마법사 (`installer.iss`)**:
+   - `PyInstaller` 결과물(`dist/MJ_AutoSeller/`)을 패키징하여 단일 파일 **`MJ_AutoSeller_Setup_v1.0.0.exe`** 생성.
+   - 기능: 설치 경로 선택(`Program Files\MJ AutoSeller`), 바탕화면 바로가기 생성, 제어판 프로그램 추가/제거(언인스톨) 지원.
+
+---
+
+### Phase 4. 상용 판매를 위한 필수 기능 (라이선스·결제·OAuth·업데이트)
+
+1. **라이선스 키 인증 &amp; 기기 제한 (무단 복제 방지)**
+   - **인증 서버** (간단한 FastAPI / Supabase / Cloudflare Workers):
+     - 테이블: `licenses (license_key, plan, expires_at, max_devices, hwid_list, is_active)`
+     - 앱 실행 시 `POST /api/license/verify`에 `license_key` + Windows 기기 고유값(`MachineGuid` 해시) 전송 → 유효 시 서명된 단기 토큰 반환 (오프라인 3일 유예 캐시 옵션 가능).
+   - **앱 내 잠금 화면**: 미인증 시 라이선스 키 입력 모달을 띄우고, 만료/기기 초과 시 실행 제한.
+
+2. **구매자별 카페24 연동 방식 선택**
+   - **방식 1 (개별 앱 입력형 — 가장 간단)**: 구매자가 본인 카페24 개발자센터에서 앱을 1회 생성해 `mall_id`, `client_id`, `client_secret` 입력. (앱 내 단계별 그림 가이드 제공)
+   - **방식 2 (판매자 대표 앱 OAuth 중계형 — 고객 편의성 최고)**: 판매자가 카페24 앱스토어/파트너 앱 1개를 심사 등록하고, 중계 서버(`auth.yourdomain.com`)를 통해 구매자가 클릭 1번으로 본인 쇼핑몰 권한만 승인하도록 구성.
+
+3. **버전 체크 &amp; 자동 업데이트 알림**
+   - 타오바오 DOM 구조 변경 시 빠른 대응을 위해 앱 시작 시 `https://.../latest.json` (현재 최신 버전, 다운로드 URL, 변경 사항)을 확인해 새 버전이 있으면 원클릭 업데이트 안내.
+
+4. **오픈소스·폰트 라이선스 점검 (판매 전 필수)**
+   - 이미지 번역/스탬프용 폰트: Windows 기본 폰트 또는 **OFL(SIL Open Font License)** 무료 폰트(예: `Pretendard`, `Noto Sans KR`, `나눔고딕`)만 동봉.
+   - `requirements.txt` 주요 패키지(FastAPI MIT, Playwright Apache-2.0, Pillow HPND, OpenCV Apache-2.0, RapidOCR Apache-2.0) 고지용 `LICENSE.txt` 포함.
+
+---
+
+## 3. 배포 전 최종 체크리스트
+
+- [ ] `settings.json`, `autoseller.db`, `taobao_state.json`, `static/uploads/`가 빌드 산출물에서 완전히 제외되었는가?
+- [ ] 인터넷이 연결된 깨끗한 다른 Windows 10/11 PC(Python·Node 미설치 환경)에서 `MJ_AutoSeller_Setup.exe` 설치 후 실행이 10초 내로 되는가?
+- [ ] 타오바오 로그인, 상품 불러오기, 상세 수집, 이미지 편집, 카페24 등록까지 전체 흐름이 `%LOCALAPPDATA%\MJ_AutoSeller\` 경로에서 정상 동작하는가?
+- [ ] 창을 닫았을 때 작업 관리자에서 백엔드(`uvicorn`/Chromium) 프로세스가 완전히 종료되는가?
+</code></pre>
+    </div>
+  </div>
+</body>
+</html>
