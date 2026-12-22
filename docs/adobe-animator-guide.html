@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>어도비 캐릭터 애니메이터 &amp; 애니메이션 제작 가이드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 0.75rem; overflow-x: auto; font-size: 0.85rem; font-family: monospace; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10">
+    <div class="flex items-center justify-between pb-6 border-b border-slate-200 mb-6 gap-3">
+      <div>
+        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">MJ STUDIO 공식 기획서 &amp; 가이드</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">어도비 캐릭터 애니메이터 &amp; 애니메이션 제작 가이드</h1>
+      </div>
+      <a href="../showcase.html#docs" class="text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+        ← 문서 목록
+      </a>
+    </div>
+    <div class="prose prose-slate max-w-none">
+      <pre><code># 어도비 캐릭터 애니메이터 &amp; 애니메이션 제작 마스터 가이드
+
+본 문서는 MJ STUDIO 캐릭터 브랜드(피피오·레토닉 등)의 유튜브 롱폼·쇼츠 영상을 **Adobe Character Animator(캐릭터 애니메이터)** 및 **Adobe Animate**로 빠르게 양산하기 위한 실전 제작 매뉴얼입니다.
+
+---
+
+## 1. Adobe Character Animator 퍼펫(Puppet) 레이어 표준 구조 (.psd / .ai)
+캐릭터가 자동으로 눈을 깜빡이고 입을 움직이게 하려면 포토샵/일러스트레이터 레이어 이름이 아래 표준 규격을 따라야 합니다.
+
++캐릭터이름 (최상위 그룹)
+├── +Head (머리 전체)
+│   ├── +Left Eyebrow / +Right Eyebrow (눈썹)
+│   ├── +Left Eye / +Right Eye
+│   │   ├── Left Pupil / Right Pupil (동공 - 독립 이동)
+│   │   ├── Left Blink / Right Blink (눈 감김 - 자동 깜빡임)
+│   │   └── Left Eyeball / Right Eyeball (흰자 영역)
+│   ├── Nose (코)
+│   └── Mouth (입 그룹 - 14개 음소 자동 립싱크)
+│       ├── Neutral (기본 다문 입)
+│       ├── Ah, D, Ee, F, L, M, Oh, R, S, Uh, W-Oo
+│       └── Smile, Surprised (표정 트리거)
+└── Body (몸통)
+    ├── +Left Arm / +Right Arm (팔 - Dragger 핀 지정)
+    ├── Torso (몸통)
+    └── Left Leg / Right Leg (다리 - 핀 고정)
+
+&gt; 핵심 팁: 레이어 이름 앞에 `+`를 붙이면(Warp Independently) 해당 파츠가 독립적으로 부드럽게 회전·이동합니다.
+
+---
+
+## 2. 10분 완성 자동 립싱크 &amp; 모션 제작 워크플로우
+1. **음성 생성**: 유튜브 대본 기반 TTS/성우 음성(`mp3` 또는 `wav`) 준비
+2. **퍼펫 불러오기**: `File &gt; Import`로 `.psd` 또는 `.ai` 퍼펫 임포트 후 `Add to New Scene`
+3. **자동 립싱크 생성**:
+   - 타임라인에 음성 트랙 배치 후 선택
+   - 상단 메뉴 `Timeline &gt; Compute Lip Sync Take from Scene Audio` 클릭
+   - 음성 파형에 맞춰 입모양(Visemes)이 1초 만에 자동 생성됨
+4. **표정·동작 트리거(Triggers) &amp; 리플레이**:
+   - 손 흔들기, 엄지척, 화남/놀람 표정을 Swap Set으로 묶고 숫자키(`1`~`9`) 단축키 지정
+   - 녹화(Record) 중 키보드만 눌러 표정과 제스처를 실시간 합성
+5. **내보내기 (유튜브/프리미어 연동)**:
+   - 배경 포함 완성본: `Export &gt; Video via Adobe Media Encoder` (H.264 1080p / 4K)
+   - 프리미어/에펙 배경 합성용 투명 영상: `QuickTime (Apple ProRes 4444 with Alpha)`
+
+---
+
+## 3. Adobe Animate (구 Flash .fla) 필수 단축키 레퍼런스
+(로컬 보유 `애니메이트단축키.txt` 표준 정리)
+
+- **F5**: 일반 프레임 추가 (시간 늘리기)
+- **F6**: 키프레임(Keyframe) 삽입
+- **Shift + F6**: 키프레임 지우기
+- **F8**: 선택한 오브젝트 심볼(Symbol)로 변환
+- **Ctrl + B**: 심볼/텍스트/그룹 분리 (Break Apart)
+- **Ctrl + Shift + V**: 제자리에 붙여넣기 (Paste in Place)
+- **Ctrl + Alt + 방향키**: 레이어/오브젝트 순서 및 위치 제어
+- **Alt + 드래그**: 선택한 프레임/오브젝트 복제
+
+---
+
+## 4. MJ STUDIO 유튜브·AI 파이프라인 연계
+- **기획·대본**: `04-Tube-Youtube-Studio` (후킹 인트로 + 5~15자 단문 리듬 대본)
+- **캐릭터 생성**: 일관성 있는 정면/측면 캐릭터 시트 생성 후 포토샵 레이어 분리
+- **합성·업로드**: Character Animator 투명 배경 캐릭터 + 배경/자막(Premiere Pro) → 유튜브 쇼츠(9:16) &amp; 롱폼(16:9) 동시 발행
+</code></pre>
+    </div>
+  </div>
+</body>
+</html>
