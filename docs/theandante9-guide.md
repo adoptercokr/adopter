@@ -1,0 +1,49 @@
+# 디안단테9 (`theandante9.com`) 쇼핑몰 리뉴얼 · SEO/GEO · 자동 홍보 운영 가이드
+
+> 최종 업데이트: 2026-12-24  
+> 대상 쇼핑몰: `https://theandante9.com/` (`우든_복사재미` · 카페24 Easy 반응형 대표 디자인)  
+> 공식 블로그: `https://theandante9.blogspot.com/`  
+> 공식 SNS: 인스타그램 / 스레드 `@theandante9`
+
+---
+
+## 1. 카페24 디자인 리뉴얼 (`우든_복사재미`)
+
+- **상단 1줄 Sticky 헤더 & 자동조절 검색창 (`/layout/basic/header.html`, `layout.js`, `add_layout.css`)**
+  - PC: `THE ANDANTE9` 텍스트 로고 (`Bebas Neue` 웹폰트) + `BRANDS`(블랙 필 · 9개 브랜드 드롭다운) · `ITEMS`(아웃라인 필 · 16개 품목 드롭다운) · `NEW` · `BEST` · `SALE` + 가용 공간 자동조절 검색창
+  - 모바일(`390px`): 1줄 헤더(`[햄버거] THE ANDANTE9 [검색창] [아이콘]`) + 2줄 5개 메뉴 + `BRANDS ▾` / `ITEMS ▾` 터치 시 2열 드롭다운 패널 + 카테고리 상세페이지 내 PC 동일 서브분류 칩 노출
+- **메인 진열 4개 분류 동적 연동 (`/index.html`)**
+  - `1번 NEW` (30일 자동진열) → `4번 MD PICK` (가로 롤링 슬라이더) → `2번 BEST ITEMS` → `3번 SALE`
+  - 모든 섹션 제목에 카페24 동적 변수 `{$category_title_text}` 적용 (관리자 분류명 변경 시 자동 반영)
+  - 상단 3슬라이드 롤링 히어로 배너 (3번 슬라이드: 항공특송 7~12일 최대 14일 · 전상품 관부가세 포함 안내)
+- **상품 목록·상세·게시판 모던화**
+  - 목록: `1:1` 라운딩 썸네일, 테두리 없는 플랫 네모 컬러칩, 좌상단 반투명 `NEW` 배지(30일 `NEW` 섹션 및 최근 신상품 전용), 우상단 반투명 레드 세일 `%` 배지, 품절 상품 딤·`SOLD OUT · 품절` 중앙 배지
+  - 상세(`/product/detail.html`): 블랙 `바로구매(BUY IT NOW)` + 화이트 `CART`/`WISH LIST`, `개인통관부호번호[필수]` 줄바꿈 방지, `#tabProduct` 스크롤 고정 해제, 옵션 이미지 클릭 시 아이폰·카톡 인앱브라우저 호환 화이트 팝업(`×` 닫기)
+  - 이용안내(`/shopinfo/guide.html`): 상단 해외직구 6단계 배송흐름표(배송조회 불가/가능) · 전상품 관부가세 포함 · 항공특송 평균 7~12일(최대 14일) · 반품 편도 20,000원 / 교환 왕복 40,000원 · 주의사항 4종 반영
+  - 하단 푸터: 여백 축소(PC `343px`), 이메일 숨김, 전화번호 `tel:` 링크, 카카오톡 버튼(`TALK`) 우측 퀵버튼 세로 일렬 정렬
+
+---
+
+## 2. 상품 데이터 · 검색 · SEO/GEO 최적화
+
+- **개인통관부호번호(13자리 필수) 적용**: 초기 핵심 가방 구간 및 메인 진열 판매 상품 누락 69건 일괄 보완 완료
+- **검색 정렬**: `[상품 목록 화면 설정]`에서 `검색페이지 품절상품진열` → `품절상품 맨 뒤로` 설정 완료
+- **SEO & GEO 최신화**:
+  - `sitemap.xml` (구글 서치 콘솔 & 네이버 서치어드바이저 등록)
+  - `[검색엔진 최적화(SEO)]` 타이틀/설명/키워드 및 `/llms.txt` (GEO)를 `디안단테9 · 단톤(DANTON) · 반스(Vans) · 전상품 관부가세 포함 · 항공특송 7~12일` 기준으로 최신화
+- **구글 판매자 센터 (GMC `theandante9`, ID `755635636`)**:
+  - 반품 정책(`By mail`, 14일, `https://theandante9.com/shopinfo/guide.html`, `KRW 20,000`, 3일 환불) 저장 및 피드 언어 `한국어` 변경 후 재심사(`검토 요청`) 제출 완료
+
+---
+
+## 3. 무인 자동 홍보 파이프라인 (Track 1 ~ 3)
+
+### ① Track 3: 구글 블로그 (`theandante9.blogspot.com`) — **가동 중 (토큰 0원)**
+- 위치: `05-Flow-Automation-Studio/theandante9-promo/` (`collector.py`, `post_builder.py`, `blogger_publish.py`, `run_blogger.bat`)
+- 방식: `theandante9.com` 판매 중 상품(품절 제외) 수집 → 브랜드별 3종 비교표 + 관부가세/배송 안내 + 직접 상품 링크 SEO 글 생성 → Google Blogger API v3 자동 발행 (`published_history.json` 중복 방지)
+- 스케줄러: Windows 작업 스케줄러 **`TheAndante9_Blogger_Auto`** (매주 **월 · 수 · 금 오전 10:00**, `StartWhenAvailable: True` — PC가 꺼져 있어 놓친 경우 켜자마자 자동 실행)
+- 1호 발행 글: `https://theandante9.blogspot.com/2026/12/danton-3-9.html`
+
+### ② Track 2: 인스타그램 · 스레드 (`@theandante9`) — **연결 대기**
+- `@theandante9` 인스타 프로페셔널 + 스레드 + `theandante9` 페이스북 페이지 통합 연결 완료 (`계정 상태` 3항목 모두 정상)
+- Meta 개발자 24시간 SMS 쿨타임 해제 후 `developers.facebook.com` 또는 Zapier를 통해 큐레이션 자동 포스팅 연결 예정
