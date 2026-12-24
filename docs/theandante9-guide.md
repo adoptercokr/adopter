@@ -47,3 +47,8 @@
 ### ② Track 2: 인스타그램 · 스레드 (`@theandante9`) — **연결 대기**
 - `@theandante9` 인스타 프로페셔널 + 스레드 + `theandante9` 페이스북 페이지 통합 연결 완료 (`계정 상태` 3항목 모두 정상)
 - Meta 개발자 24시간 SMS 쿨타임 해제 후 `developers.facebook.com` 또는 Zapier를 통해 큐레이션 자동 포스팅 연결 예정
+
+## 4. 카페24 스킨·메인 진열 편집 절대 수칙 (반복 오류 영구 방지)
+- **메인 진열 모듈 번호 1:1 매핑 필수**: `index.html` 편집 시 `#sec-new`(`_1` NEW), `#sec-best`(`_2` BEST ITEMS), `#sec-sale`(`_3` SALE), `#sec-mdpick`(`_4` MD PICK)의 `module="product_listmain_X"` 및 `product_listmore_X` 번호가 중복(`_1` 통일)되지 않도록 반드시 확인합니다.
+- **HTML 수정하기 전용**: `skin46`(`우든_복사재미`)은 커스텀 HTML 스킨이므로 스마트디자인 Easy가 아닌 **HTML 수정하기**로만 편집합니다.
+- **완료 전 라이브 4섹션 실측 검증**: 저장 및 `[사이트캐시 삭제]` 후 `theandante9.com` 실제 HTML에서 4개 섹션의 제목·상품명이 서로 다르게 출력되는지 확인한 뒤 완료합니다.
