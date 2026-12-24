@@ -63,10 +63,10 @@
 
 ## 3. 무인 자동 홍보 파이프라인 (Track 1 ~ 3)
 
-### ① Track 3: 구글 블로그 (theandante9.blogspot.com) — 가동 중 (토큰 0원)
+### ① Track 3: 구글 블로그 (theandante9.blogspot.com) — 2단계 검수 후 발행 (토큰 0원)
 - 위치: 05-Flow-Automation-Studio/theandante9-promo/ (collector.py, post_builder.py, blogger_publish.py, run_blogger.bat)
-- 방식: 판매 중 상품 수집 → 브랜드별 3종 비교표 + 관부가세/배송 안내 + 직접 상품 링크 SEO 글 생성 → Blogger API v3 자동 발행 (published_history.json 중복 방지)
-- 스케줄러: Windows 작업 스케줄러 TheAndante9_Blogger_Auto (매주 월·수·금 오전 10:00, StartWhenAvailable: True)
+- 방식 (2-Stage Review Gate): 판매 중 상품 수집 → drafts/ 로컬 초안 생성 및 Blogger API v3 임시저장(--draft --upload-draft, isDraft=True) 적재 → 대표님 검수·수정 후 최종 공개 발행 (--publish-file 또는 Blogger 관리자 발행, published_history.json 중복 방지)
+- 스케줄러: Windows 작업 스케줄러 TheAndante9_Blogger_Auto (매주 월·수·금 오전 10:00, StartWhenAvailable: True — PC가 꺼져 있어 놓친 경우 켜자마자 임시저장 초안만 자동 생성)
 - 1호 발행 글: https://theandante9.blogspot.com/2026/12/danton-3-9.html
 
 ### ② Track 2: 인스타그램 · 스레드 (@theandante9) — 연결 대기
