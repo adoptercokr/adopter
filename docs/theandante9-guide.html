@@ -77,7 +77,7 @@
 - 메인 진열 모듈 번호 1:1 매핑 필수: index.html 편집 시 #sec-new(_1 NEW), #sec-best(_2 BEST ITEMS), #sec-sale(_3 SALE), #sec-mdpick(_4 MD PICK)의 product_listmain_X / product_listmore_X 번호 중복(_1 통일) 절대 금지
 - HTML 수정하기 전용: skin46(우든_복사재미)은 스마트디자인 Easy 대신 HTML 수정하기로만 편집
 - 완료 전 라이브 4섹션 실측 검증: 저장 및 [사이트캐시 삭제] 후 theandante9.com 실제 HTML에서 4개 섹션 제목과 상품명이 각각 다르게 출력되는지 확인 후 종료
-- 보안 로그인 원칙 (무비밀번호 세션 방식): 카페24 아이디·비밀번호는 코드나 대화 기록에 저장하지 않고, 작업 시 브라우저 로그인 화면에서 대표님이 직접 부운영자 계정으로 로그인한 세션을 이어받아 처리</code></pre>
+- 보안 로그인 원칙 (부운영자 .env 분리): 대표 계정은 사용하지 않으며, 권한이 제한된 부운영자(anti01) 계정만 .gitignore 처리된 로컬 .env에 분리 저장해 환경변수로 읽어 자동 로그인 (코드 내 하드코딩 금지)</code></pre>
     </div>
   </div>
 </body>
